@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Студийный холст раскадровки AnyModel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       МЯГКАЯ ЦВЕТОВАЯ ПАЛИТРА: WARM LINEN (ПО УМОЛЧАНИЮ) И SOFT CHARCOAL
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F3F0E8;
+      --dot-canvas: #D5CFC2;
+      --bg-panel: #FAF8F3;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFECE3;
+      --border-soft: #E2DDD2;
+      --border-strong: #CCC5B7;
+      --text-primary: #2C2A27;
+      --text-secondary: #6E6961;
+      --text-muted: #969086;
+
+      --accent-sage: #3F6E5D;
+      --accent-sage-hover: #335B4C;
+      --accent-sage-soft: #E8F0EC;
+      --accent-sage-border: #C2D5CC;
+
+      --accent-terra: #A86449;
+      --accent-terra-hover: #91543C;
+      --accent-terra-soft: #F7ECE7;
+      --accent-terra-border: #E5C7BA;
+
+      --accent-amber: #9E7428;
+      --accent-amber-soft: #F7F0DF;
+      --accent-amber-border: #E5D4AD;
+
+      --shadow-card: 0 8px 24px -6px rgba(44, 42, 39, 0.08), 0 2px 6px -1px rgba(44, 42, 39, 0.04);
+    }
+
+    html.dark-theme {
+      --bg-canvas: #1E1D1B;
+      --dot-canvas: #33312D;
+      --bg-panel: #252320;
+      --bg-card: #282623;
+      --bg-subtle: #1A1917;
+      --border-soft: #3B3833;
+      --border-strong: #504C45;
+      --text-primary: #E8E3D9;
+      --text-secondary: #A69F94;
+      --text-muted: #787268;
+
+      --accent-sage: #6A9A86;
+      --accent-sage-hover: #79AA96;
+      --accent-sage-soft: #24332D;
+      --accent-sage-border: #395147;
+
+      --accent-terra: #CA7E60;
+      --accent-terra-hover: #D88C6E;
+      --accent-terra-soft: #382822;
+      --accent-terra-border: #563C32;
+
+      --accent-amber: #CFA24E;
+      --accent-amber-soft: #352D1E;
+      --accent-amber-border: #52452D;
+
+      --shadow-card: 0 10px 28px -6px rgba(0, 0, 0, 0.38), 0 2px 6px -1px rgba(0, 0, 0, 0.24);
+    }
+
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Бесконечный 2D-холст в мягкую точку */
+    #canvasViewport {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-canvas) 1.35px, transparent 1.35px);
+      background-size: 22px 22px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvasViewport:active {
+      cursor: grabbing;
+    }
+
+    .panel-surface {
+      background-color: var(--bg-panel);
+      border-color: var(--border-soft);
+    }
+
+    .studio-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .studio-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .soft-input {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease;
+    }
+    .soft-input:focus {
+      border-color: var(--accent-sage);
+      outline: none;
+    }
+    .soft-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-sage {
+      background-color: var(--accent-sage);
+      color: #FAF8F3;
+    }
+    .btn-sage:hover:not(:disabled) {
+      background-color: var(--accent-sage-hover);
+    }
+
+    .btn-sage-soft {
+      background-color: var(--accent-sage-soft);
+      color: var(--accent-sage);
+      border: 1px solid var(--accent-sage-border);
+    }
+
+    .btn-terra {
+      background-color: var(--accent-terra);
+      color: #FAF8F3;
+    }
+    .btn-terra:hover:not(:disabled) {
+      background-color: var(--accent-terra-hover);
+    }
+
+    .btn-terra-soft {
+      background-color: var(--accent-terra-soft);
+      color: var(--accent-terra);
+      border: 1px solid var(--accent-terra-border);
+    }
+
+    .btn-subtle {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-soft);
+    }
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--border-strong);
+    }
+
+    #paneSplitter {
+      background-color: var(--border-soft);
+      transition: background-color 0.15s ease;
+      touch-action: none;
+    }
+    #paneSplitter:hover, #paneSplitter.active {
+      background-color: var(--accent-sage);
+    }
+
+    .custom-scroll {
+      touch-action: pan-y;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    button, .no-select {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col antialiased">
+
+  <!-- ========================================================================
+       1. ЕДИНАЯ ВЕРХНЯЯ ШАПКА (БЕЗ ВКЛАДОК) + СЧЁТЧИК ОСТАТКА В УГЛУ
+       ======================================================================== -->
+  <header class="panel-surface border-b px-2.5 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30">
+    <!-- Левая группа: Инструкции и референсы + переключатель сплита -->
+    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <button onclick="openInstructionsDrawer()"
+        class="btn-sage-soft px-2.5 sm:px-3 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+        <span>📌 Инструкции и Референсы</span>
+        <span id="fixedCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+          style="background-color: var(--bg-card); color: var(--accent-sage); border: 1px solid var(--accent-sage-border);">
+          🔒 2
+        </span>
+      </button>
+
+      <!-- Переключатель горизонтального [◫] / вертикального [⊟] деления -->
+      <button id="splitOrientationBtn" onclick="toggleSplitOrientation()" title="Переключить деление: бок о бок / сверху-снизу"
+        class="btn-subtle w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs font-bold active:scale-90 transition shrink-0">
+        ◫
+      </button>
+    </div>
+
+    <!-- Правая группа: Скачать все, Тема, Ключи API, Счётчик остатка баланса в углу -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button onclick="exportAllScenes()" title="Скачать все готовые сцены по порядку (01_scene...)"
+        class="btn-subtle px-2 sm:px-2.5 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+        <span>⬇️</span>
+        <span class="hidden md:inline">Скачать все</span>
+      </button>
+
+      <button onclick="toggleTheme()" title="Переключить мягкую тему (Warm Linen / Soft Charcoal)"
+        class="btn-subtle w-7 h-7 sm:w-8 sm:h-8 rounded-2xl flex items-center justify-center text-xs active:scale-90 transition">
+        <span id="themeIcon">🌙</span>
+      </button>
+
+      <button onclick="openSettingsModal()"
+        class="btn-sage px-2.5 sm:px-3 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
+        <span>🔑</span>
+        <span class="hidden sm:inline">Ключи API</span>
+      </button>
+
+      <!-- Счётчик остатка баланса в правом верхнем углу шапки -->
+      <div class="rounded-2xl px-2 sm:px-2.5 py-1 flex items-center gap-1.5 border"
+        style="background-color: var(--accent-amber-soft); border-color: var(--accent-amber-border);">
+        <div class="text-right leading-tight">
+          <div class="text-[8px] sm:text-[9px] uppercase tracking-wider font-semibold" style="color: var(--accent-amber);">Остаток AnyModel</div>
+          <div id="headerBalanceText" class="text-[10px] sm:text-[11px] font-bold tabular-nums" style="color: var(--accent-amber);">—</div>
+        </div>
+        <button id="refreshBalanceBtn" title="Обновить баланс и каталог моделей" class="p-0.5 rounded-lg hover:opacity-75 active:scale-90 transition" style="color: var(--accent-amber);">
+          <svg id="refreshBalanceIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. ЕДИНОЕ РАЗДЕЛЁННОЕ ОКНО БЕЗ ВКЛАДОК: ЧАТ-РЕЖИССЁР + 2D-ХОЛСТ
+       ======================================================================== -->
+  <div id="splitWorkspace" class="flex-1 flex flex-row min-h-0 overflow-hidden relative">
+
+    <!-- ======================================================================
+         ЛЕВАЯ ЗОНА: ЧАТ-РЕЖИССЁР (GOOGLE GEMINI API) + ПИЛЮЛИ МОДЕЛЕЙ И ЦЕН
+         ====================================================================== -->
+    <section id="chatPane" style="flex-basis: 42%;" class="panel-surface flex flex-col min-w-0 min-h-0 shrink-0 overflow-hidden">
+
+      <!-- История диалога с режиссёром -->
+      <div id="chatMessagesContainer" class="flex-1 overflow-y-auto custom-scroll p-2.5 sm:p-3.5 space-y-2.5"></div>
+
+      <!-- Нижний блок управления -->
+      <div class="border-t p-2 sm:p-2.5 space-y-1.5 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
+
+        <!-- Две компактные кнопки-пилюли выбора моделей с мгновенным расчётом цены -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-1.5">
+          <button id="imageModelPillBtn" onclick="openModelPicker('image')"
+            class="btn-sage-soft rounded-xl px-2.5 py-1.5 text-left flex items-center justify-between gap-1.5 active:scale-[0.99] transition min-w-0">
+            <span id="imageModelPillLabel" class="text-[10px] sm:text-[11px] font-semibold truncate">🖼️ Flux.2 Klein 4B · Бесплатно</span>
+            <span class="text-[10px] opacity-75 shrink-0">▾</span>
+          </button>
+
+          <button id="videoModelPillBtn" onclick="openModelPicker('video')"
+            class="btn-terra-soft rounded-xl px-2.5 py-1.5 text-left flex items-center justify-between gap-1.5 active:scale-[0.99] transition min-w-0">
+            <span id="videoModelPillLabel" class="text-[10px] sm:text-[11px] font-semibold truncate">🎬 Grok Video · 480p · 5с · ~2.6 ₽</span>
+            <span class="text-[10px] opacity-75 shrink-0">▾</span>
+          </button>
+        </div>
+
+        <!-- Плашка активных правил и кликабельных чипсов персонажей -->
+        <div class="rounded-xl px-2 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar border"
+          style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
+          <button onclick="openInstructionsDrawer()" title="Открыть инструкции и референсы"
+            class="text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0 hover:underline" style="color: var(--accent-sage);">
+            🔒 В кадре:
+          </button>
+          <div id="activeHeroChips" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+        </div>
+
+        <!-- Быстрые команды -->
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button onclick="fillChatPrompt('Нарисуй сцену 1: лисёнок сидит на лесной поляне утром и удивлённо смотрит на светящуюся бабочку')"
+            class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
+            🎨 Нарисовать сцену 1
+          </button>
+          <button onclick="fillChatPrompt('Оживи сцену 1, пусть бабочка плавно машет крыльями и взлетает, а лисёнок провожает её взглядом')"
+            class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
+            🎬 Оживить сцену 1
+          </button>
+          <button onclick="fillChatPrompt('Сделай продолжение сцены 1: лисёнок встаёт и осторожно идёт следом за бабочкой')"
+            class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
+            ⏭️ Продолжить сцену
+          </button>
+        </div>
+
+        <!-- Превью прикреплённого фото -->
+        <div id="attachedImageBox" class="hidden items-center justify-between gap-2 soft-input rounded-xl px-2 py-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <img id="attachedImageThumb" src="" alt="Кадр" class="w-7 h-7 rounded-lg object-cover shrink-0 border" style="border-color: var(--border-soft);" />
+            <span class="text-[10px] sm:text-[11px] truncate" style="color: var(--text-secondary);">Фото прикреплено к команде</span>
+          </div>
+          <button onclick="clearAttachedImage()" class="btn-subtle px-1.5 py-0.5 rounded-lg text-[10px]">✕</button>
+        </div>
+
+        <!-- Поле ввода команды -->
+        <div class="soft-input rounded-2xl p-1.5 flex items-end gap-1.5">
+          <button onclick="attachImageToChat()" title="Прикрепить своё фото"
+            class="btn-subtle p-1.5 rounded-xl text-xs shrink-0 active:scale-90 transition">
+            📎
+          </button>
+
+          <textarea id="chatInput" rows="2"
+            placeholder="Напиши сцену или команду..."
+            onkeydown="handleChatKeydown(event)"
+            class="w-full bg-transparent text-xs sm:text-sm resize-none outline-none leading-snug py-0.5"
+            style="color: var(--text-primary);"></textarea>
+
+          <button id="sendChatBtn" onclick="sendChatMessage()" title="Отправить режиссёру"
+            class="btn-sage px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 active:scale-95 transition disabled:opacity-50">
+            ➤
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ПЕРЕТАСКИВАЕМЫЙ РАЗДЕЛИТЕЛЬ (SPLITTER)
+         ====================================================================== -->
+    <div id="paneSplitter" title="Потяни, чтобы изменить размер зон"
+      class="w-1.5 cursor-col-resize shrink-0 relative flex items-center justify-center z-20">
+      <div class="w-0.5 h-8 rounded-full opacity-50" style="background-color: var(--text-secondary);"></div>
+    </div>
+
+    <!-- ======================================================================
+         ПРАВАЯ ЗОНА: БЕСКОНЕЧНЫЙ 2D-ХОЛСТ С КАРТОЧКАМИ СЦЕН
+         ====================================================================== -->
+    <main id="canvasViewport" class="flex-1 relative overflow-hidden select-none min-w-0 min-h-0">
+
+      <!-- Компактная плашка счётчика остатка баланса в правом верхнем углу 2D-холста -->
+      <div onclick="fetchAnymodelBalance(false)" title="Нажми, чтобы обновить остаток баланса AnyModel"
+        class="cursor-pointer absolute top-2.5 right-2.5 z-20 panel-surface border rounded-2xl px-2.5 py-1 flex items-center gap-1.5 shadow-sm hover:opacity-95 transition"
+        style="border-color: var(--accent-amber-border); background-color: var(--bg-panel);">
+        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent-amber);"></span>
+        <span class="text-[10px] font-medium" style="color: var(--text-secondary);">Остаток:</span>
+        <span id="canvasCornerBalanceText" class="text-[10px] sm:text-[11px] font-bold tabular-nums" style="color: var(--accent-amber);">—</span>
+      </div>
+
+      <!-- Трансформируемый слой 2D-холста -->
+      <div id="canvasWorld" class="absolute top-0 left-0 origin-top-left will-change-transform">
+        <svg id="flowLinesLayer" class="absolute top-0 left-0 pointer-events-none overflow-visible" width="1" height="1">
+          <defs>
+            <marker id="flowArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3F6E5D" opacity="0.7" />
+            </marker>
+          </defs>
+          <g id="flowLinesGroup"></g>
+        </svg>
+
+        <div id="scenesLayer" class="relative"></div>
+      </div>
+
+      <!-- Плавающая панель масштаба холста внизу -->
+      <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 panel-surface border rounded-2xl px-2 py-1 flex items-center gap-1 shadow-md max-w-[95%]">
+        <button onclick="zoomBy(-0.15)" title="Отдалить" class="btn-subtle w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center active:scale-90 transition">−</button>
+        <button onclick="resetZoom()" id="zoomPercentBtn" title="Сбросить масштаб 100%" class="btn-subtle px-1.5 h-7 rounded-xl text-[11px] font-semibold tabular-nums min-w-[42px] transition">100%</button>
+        <button onclick="zoomBy(0.15)" title="Приблизить" class="btn-subtle w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center active:scale-90 transition">+</button>
+
+        <div class="w-px h-4 mx-0.5" style="background-color: var(--border-soft);"></div>
+
+        <button onclick="fitAllScenes()" class="btn-subtle px-2 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+          Уместить всё
+        </button>
+
+        <button onclick="addEmptySceneCard()" title="Добавить пустую карточку сцены"
+          class="btn-sage-soft px-2 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+          + Сцена
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ========================================================================
+       МОДАЛЬНОЕ ОКНО: ЖИВОЙ КАТАЛОГ МОДЕЛЕЙ ANYMODEL И КАЛЬКУЛЯТОР ЦЕНЫ
+       ======================================================================== -->
+  <div id="modelPickerModal" class="hidden fixed inset-0 bg-black/35 backdrop-blur-[2px] z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="studio-card rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Шапка окна выбора модели -->
+      <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-soft);">
+        <div class="flex items-center gap-2 min-w-0">
+          <h2 id="modelPickerTitle" class="text-sm sm:text-base font-bold truncate" style="color: var(--text-primary);">Выбор модели</h2>
+          <button onclick="syncCatalogFromAnymodel(true)" id="syncCatalogBtn" title="Загрузить актуальный список и цены из AnyModel"
+            class="btn-subtle px-2 py-1 rounded-xl text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 shrink-0 active:scale-95 transition">
+            <span id="syncCatalogIcon">🔄</span>
+            <span>Обновить каталог</span>
+          </button>
+        </div>
+        <button onclick="closeModelPicker()" class="btn-subtle p-1.5 rounded-xl shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Поиск и фильтры -->
+      <div class="px-4 py-2.5 border-b space-y-2 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
+        <input id="modelSearchInput" type="text" placeholder="Поиск модели по названию или ID (например: flux, grok, seedance, kling)..."
+          oninput="renderModelPickerList()"
+          class="soft-input w-full rounded-xl px-3 py-1.5 text-xs sm:text-sm" />
+
+        <div id="modelFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Список моделей с живым расчётом цены -->
+      <div id="modelPickerList" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4 space-y-2"></div>
+
+      <!-- Нижняя панель параметров выбранной модели (формат/качество или разрешение/секунды + точная цена) -->
+      <div class="px-4 py-3 border-t space-y-2.5 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
+        <div id="modelPickerParamsArea" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--text-secondary);">Расчётная стоимость 1 генерации</div>
+            <div id="modelPickerLivePrice" class="text-xs sm:text-sm font-bold tabular-nums truncate" style="color: var(--accent-sage);">0 токенов · Бесплатно</div>
+          </div>
+          <button onclick="closeModelPicker()" class="btn-sage px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold shrink-0 active:scale-95 transition">
+            Готово
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ВЫДВИЖНАЯ ПАНЕЛЬ (DRAWER): ИНСТРУКЦИИ ПРОЕКТА И РЕФЕРЕНСЫ ПЕРСОНАЖЕЙ
+       ======================================================================== -->
+  <div id="drawerBackdrop" onclick="closeInstructionsDrawer()" class="hidden fixed inset-0 bg-black/25 backdrop-blur-[1px] z-40 transition-opacity"></div>
+
+  <aside id="instructionsDrawer"
+    class="fixed top-0 left-0 bottom-0 w-full sm:w-[460px] max-w-full panel-surface border-r z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+
+    <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-soft);">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-sm sm:text-base font-bold truncate" style="color: var(--text-primary);">Инструкции и Референсы</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold shrink-0"
+          style="background-color: var(--accent-sage-soft); color: var(--accent-sage); border: 1px solid var(--accent-sage-border);">
+          🔒 Зафиксировано
+        </span>
+      </div>
+      <button onclick="closeInstructionsDrawer()" class="btn-subtle p-1.5 rounded-xl active:scale-90 transition shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Внутренние переключатели разделов панели -->
+    <div class="px-4 py-2 border-b flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar"
+      style="border-color: var(--border-soft); background-color: var(--bg-subtle);">
+      <button id="drawerTabStyleBtn" onclick="switchDrawerSection('style')"
+        class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+        🎨 Стилистика
+      </button>
+      <button id="drawerTabCharsBtn" onclick="switchDrawerSection('characters')"
+        class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+        🦊 Герои
+      </button>
+      <button id="drawerTabLocsBtn" onclick="switchDrawerSection('locations')"
+        class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+        🌲🏠 Локации и постройки
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+
+      <!-- РАЗДЕЛ 1: ОБЩАЯ СТИЛИСТИКА И MOODBOARD -->
+      <section id="drawerSectionStyle" class="space-y-3 pb-8">
+        <div class="studio-card rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs sm:text-sm font-bold" style="color: var(--text-primary);">Глобальный стиль проекта</h2>
+            <span class="text-[10px] font-medium" style="color: var(--accent-sage);">IndexedDB</span>
+          </div>
+          <textarea id="globalInstructionsInput" rows="3"
+            placeholder="Например: 3D Pixar & Disney animation style, warm fairy-tale lighting, rich tactile textures"
+            class="soft-input w-full rounded-2xl p-3 text-xs sm:text-sm resize-none leading-relaxed"></textarea>
+
+          <div class="pt-1 space-y-1.5">
+            <label for="negativeInstructionsInput" class="block text-xs font-bold" style="color: var(--text-primary);">Запреты (чего избегать)</label>
+            <textarea id="negativeInstructionsInput" rows="2"
+              placeholder="Например: no modern objects, no text, no subtitles, no watermarks"
+              class="soft-input w-full rounded-2xl p-2.5 text-xs resize-none leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <!-- Референсы общей стилистики (Moodboard) -->
+        <div class="studio-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold" style="color: var(--text-primary);">Референсы стилистики (Moodboard)</h3>
+              <p class="text-[10px] mt-0.5 leading-snug" style="color: var(--text-secondary);">
+                Используются <b>только как образец рисовки, света и палитры</b> — сами картинки НЕ подкладываются фоном в кадры.
+              </p>
+            </div>
+            <button onclick="addStyleMoodboardImage()" class="btn-subtle px-2.5 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 active:scale-95 transition">
+              + Фото
+            </button>
+          </div>
+
+          <div id="styleMoodboardGrid" class="grid grid-cols-2 gap-2"></div>
+
+          <button id="analyzeStyleBtn" onclick="analyzeStyleMoodboardWithGemini()"
+            class="btn-sage-soft w-full py-2 px-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+            <span>✨ Считать стиль с картинок (Gemini)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 2: ПЕРСОНАЖИ -->
+      <section id="drawerSectionCharacters" class="hidden space-y-3 pb-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold" style="color: var(--text-primary);">Персонажи (строгое удержание)</h2>
+            <p class="text-[10px]" style="color: var(--text-secondary);">В кадр передаются и описание, и портрет-референс героя.</p>
+          </div>
+          <button onclick="addCharacter()" class="btn-sage px-3 py-1.5 rounded-xl text-xs font-semibold active:scale-95 transition shrink-0">
+            + Герой
+          </button>
+        </div>
+
+        <div id="charactersListContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- РАЗДЕЛ 3: ЛОКАЦИИ И ПОСТРОЙКИ -->
+      <section id="drawerSectionLocations" class="hidden space-y-3 pb-8">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold" style="color: var(--text-primary);">Локации и постройки</h2>
+            <p class="text-[10px]" style="color: var(--text-secondary);">Выбери режим: держать только стиль леса или точную форму дома.</p>
+          </div>
+          <button onclick="addLocation()" class="btn-sage px-3 py-1.5 rounded-xl text-xs font-semibold active:scale-95 transition shrink-0">
+            + Локация
+          </button>
+        </div>
+
+        <div id="locationsListContainer" class="space-y-3"></div>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ КЛЮЧЕЙ API
+       ======================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/35 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="studio-card rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto custom-scroll p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold" style="color: var(--text-primary);">Ключи API</h2>
+        <button onclick="closeSettingsModal()" class="btn-subtle p-1.5 rounded-xl">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Google Gemini -->
+        <div class="soft-input rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="geminiKeyInput" class="text-xs font-semibold" style="color: var(--accent-sage);">1. Google Gemini API Key</label>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background-color: var(--accent-sage-soft); color: var(--accent-sage);">Бесплатно</span>
+          </div>
+          <input id="geminiKeyInput" type="password" placeholder="AIzaSy..."
+            class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm border outline-none"
+            style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);" />
+          <p class="text-[10px] leading-snug" style="color: var(--text-secondary);">
+            Где взять: открой <b>aistudio.google.com</b> → слева <b>Get API key</b> → <b>Create API key</b>. Карта не требуется.
+          </p>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px]" style="color: var(--text-secondary);">Модель режиссёра:</span>
+            <select id="geminiModelSelect" class="rounded-xl px-2.5 py-1 text-xs border outline-none"
+              style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- AnyModel -->
+        <div class="soft-input rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="anymodelKeyInput" class="text-xs font-semibold" style="color: var(--accent-terra);">2. AnyModel API Key</label>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold" style="background-color: var(--accent-terra-soft); color: var(--accent-terra);">Каталог и генерация</span>
+          </div>
+          <input id="anymodelKeyInput" type="password" placeholder="sk-..."
+            class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm border outline-none"
+            style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);" />
+          <p class="text-[10px] leading-snug" style="color: var(--text-secondary);">
+            Где взять: кабинет <b>anymodel.org</b> → левое меню <b>API-ключи</b> → создать новый ключ.
+          </p>
+        </div>
+      </div>
+
+      <button onclick="saveApiSettings()" class="btn-sage w-full py-2.5 rounded-2xl font-semibold text-sm transition">
+        Сохранить и обновить каталог
+      </button>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ -->
+  <div id="toastContainer" class="fixed top-14 right-4 z-50 flex flex-col gap-2 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- СКРЫТЫЙ INPUT ДЛЯ ЗАГРУЗКИ ФАЙЛОВ -->
+  <input type="file" id="hiddenFileInput" accept="image/*" class="hidden" />
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. INDEXEDDB — ХРАНЕНИЕ ИНСТРУКЦИЙ, РЕФЕРЕНСОВ, ЧАТА И СЦЕН
+     * ============================================================================
+     */
+    const DB_NAME = 'anymodel_studio_canvas_v2';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'project_store';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveProjectToDB(data) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(data, 'active_project');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB save error:', err);
+      }
+    }
+
+    async function loadProjectFromDB() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('active_project');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB load error:', err);
+        return null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. СТАРТОВЫЙ КАТАЛОГ МОДЕЛЕЙ ANYMODEL И КАЛЬКУЛЯТОР ЦЕН
+     * ============================================================================
+     */
+    const TOKENS_PER_USD = 20000000;
+    const USD_TO_RUB = 84;
+    const CARD_WIDTH = 264;
+
+    const DEFAULT_IMAGE_MODELS = [
+      {
+        id: 'am/flux.2-klein-4b',
+        name: 'Flux.2 Klein 4B',
+        kind: 'image',
+        maxPromptChars: 800,
+        supportsRef: false,
+        params: ['n', 'size', 'response_format'],
+        billing: { unit: 'image', base_tokens: 0, coefficient: { input: 0, output: 0 } }
+      },
+      {
+        id: 'xai/grok-imagine-image-2.0',
+        name: 'Grok Imagine Image 2.0',
+        kind: 'image',
+        maxPromptChars: 4000,
+        supportsRef: true,
+        params: ['n', 'size', 'quality', 'image', 'images', 'response_format'],
+        billing: {
+          unit: 'image',
+          base_tokens: 100000,
+          scales: {
+            quality: { auto: 1, standard: 1, hd: 2 },
+            size: { '1024x1024': 1, '1344x768': 1, '768x1344': 1, '1792x1024': 1.5, '1024x1792': 1.5 }
+          },
+          coefficient: { input: 8, output: 8 }
+        }
+      },
+      {
+        id: 'am/gpt-image-2',
+        name: 'GPT Image 2',
+        kind: 'image',
+        maxPromptChars: 4000,
+        supportsRef: true,
+        params: ['n', 'size', 'quality', 'images', 'response_format'],
+        billing: {
+          unit: 'image',
+          base_tokens: 100000,
+          scales: {
+            quality: { low: 0.11, medium: 1, high: 3.98 },
+            size: { '1024x1024': 1, '1536x1024': 1.5, '1024x1536': 1.5 }
+          },
+          coefficient: { input: 5.3, output: 5.3 }
+        }
+      }
+    ];
+
+    const DEFAULT_VIDEO_MODELS = [
+      {
+        id: 'xai/grok-imagine-video',
+        name: 'Grok Imagine Video',
+        kind: 'video',
+        maxPromptChars: 4096,
+        supportsRef: true,
+        params: ['image', 'duration', 'resolution', 'aspect_ratio'],
+        billing: {
+          unit: 'second',
+          rates: { '480p': 125000, '720p': 175000 },
+          coefficient: { input: 1, output: 1 }
+        }
+      },
+      {
+        id: 'xai/grok-imagine-video-1.5',
+        name: 'Grok Imagine Video 1.5',
+        kind: 'video',
+        maxPromptChars: 4096,
+        supportsRef: true,
+        params: ['image', 'duration', 'resolution', 'aspect_ratio'],
+        billing: {
+          unit: 'second',
+          rates: { '480p': 200000, '720p': 350000, '1080p': 625000 },
+          coefficient: { input: 1, output: 1 }
+        }
+      },
+      {
+        id: 'anymedia/seedance-2-5',
+        name: 'Seedance 2.5',
+        kind: 'video',
+        maxPromptChars: 15000,
+        supportsRef: true,
+        params: ['reference_images', 'duration', 'resolution', 'aspect_ratio'],
+        billing: {
+          unit: 'second',
+          rates: { '480p': 160000, '720p': 260000, '1080p': 480000 },
+          coefficient: { input: 1, output: 1 }
+        }
+      }
+    ];
+
+    let catalog = {
+      image: [...DEFAULT_IMAGE_MODELS],
+      video: [...DEFAULT_VIDEO_MODELS],
+      infoLoaded: new Set()
+    };
+
+    let settings = {
+      geminiKey: localStorage.getItem('sb_gemini_key') || '',
+      anymodelKey: localStorage.getItem('sb_anymodel_key') || '',
+      geminiModel: localStorage.getItem('sb_gemini_model') || 'gemini-2.5-flash',
+      darkTheme: localStorage.getItem('sb_soft_dark') === 'true',
+
+      imageModel: localStorage.getItem('sb_def_img_model') || 'am/flux.2-klein-4b',
+      aspectRatio: localStorage.getItem('sb_def_aspect') || '16:9',
+      imageQuality: localStorage.getItem('sb_def_img_qual') || 'auto',
+
+      videoModel: localStorage.getItem('sb_def_vid_model') || 'xai/grok-imagine-video',
+      resolution: localStorage.getItem('sb_def_res') || '480p',
+      duration: Number(localStorage.getItem('sb_def_dur')) || 5,
+
+      favorites: JSON.parse(localStorage.getItem('sb_fav_models') || '["am/flux.2-klein-4b","xai/grok-imagine-video","anymedia/seedance-2-5"]'),
+      textOnlyModels: JSON.parse(localStorage.getItem('sb_text_only_models') || '["am/flux.2-klein-4b"]'),
+
+      splitRatio: Number(localStorage.getItem('sb_split_ratio')) || 42,
+      splitVertical: localStorage.getItem('sb_split_vertical') === 'true'
+    };
+
+    let camera = { x: 24, y: 24, scale: 0.9 };
+    let attachedChatImage = null;
+    let isAgentThinking = false;
+    let pickerState = { kind: 'image', filter: 'all' };
+    let activeDrawerSection = 'style';
+
+    let studioState = {
+      globalInstructions: '3D Pixar & Disney animation style, warm fairy-tale lighting, rich tactile textures, consistent character proportions',
+      negativeInstructions: 'no modern objects, no text, no subtitles, no watermarks',
+      styleMoodboard: [],
+      selectedCharacterIds: ['char_1'],
+      selectedLocationId: 'loc_1',
+      characters: [
+        {
+          id: 'char_1',
+          name: 'Лисёнок Рыжик',
+          description: 'Cute small red fox cub with warm emerald eyes, wearing a tiny knitted sage-green scarf, fluffy tail',
+          referenceImage: null
+        }
+      ],
+      locations: [
+        {
+          id: 'loc_1',
+          name: 'Волшебный лес',
+          mode: 'atmosphere', // 'atmosphere' (только стиль/описание) | 'structure' (точная постройка + картинка-референс)
+          description: 'Sunlit mossy forest glade, tall ancient pine trees, soft golden sunbeams filtering through leaves, glowing wildflowers',
+          referenceImage: null
+        },
+        {
+          id: 'loc_2',
+          name: 'Уютная лесная избушка',
+          mode: 'structure',
+          description: 'Cozy wooden forest cottage with curved shingle roof, round stone chimney, warm glowing windowpanes, carved wooden porch',
+          referenceImage: null
+        }
+      ],
+      scenes: [
+        {
+          id: 'scene_1',
+          number: 1,
+          title: 'Утро на поляне',
+          x: 0,
+          y: 0,
+          aspectRatio: '16:9',
+          locationName: 'Волшебный лес',
+          locationMode: 'atmosphere',
+          imagePrompt: '',
+          videoPrompt: '',
+          imageDataUrl: null,
+          videoBlob: null,
+          activeView: 'image',
+          isGeneratingImage: false,
+          isGeneratingVideo: false,
+          videoStatusText: ''
+        }
+      ],
+      messages: [
+        {
+          id: 'msg_welcome',
+          role: 'assistant',
+          text: 'Привет! В разделе «📌 Инструкции и Референсы» теперь можно загрузить образцы стиля (Moodboard), портреты героев и локации в двух режимах:\n• 🌲 Атмосфера (держит только стиль леса без копирования одного фона)\n• 🏠 Постройка (жёстко держит форму дома по картинке-референсу).\n\nНапиши, какую сцену нарисовать или оживить!',
+          previewImage: null,
+          sceneNumber: null
+        }
+      ]
+    };
+
+    function formatTokensEquivalent(tokens) {
+      const t = Math.max(0, Math.round(Number(tokens) || 0));
+      if (t === 0) return { tokensStr: '0 ток.', usdStr: '$0', rubStr: '0 ₽', compact: 'Бесплатно' };
+      const usd = t / TOKENS_PER_USD;
+      const rub = usd * USD_TO_RUB;
+      const usdStr = usd < 0.01 ? `$${usd.toFixed(4)}` : `$${usd.toFixed(2)}`;
+      const rubStr = rub < 1 ? `~${rub.toFixed(2)} ₽` : `~${rub.toFixed(1)} ₽`;
+      return {
+        tokensStr: `${t.toLocaleString('ru-RU')} ток.`,
+        usdStr,
+        rubStr,
+        compact: rubStr
+      };
+    }
+
+    function doesModelSupportRef(model) {
+      if (!model) return false;
+      if (settings.textOnlyModels.includes(model.id)) return false;
+      if (typeof model.supportsRef === 'boolean') return model.supportsRef;
+      const params = Array.isArray(model.params) ? model.params : [];
+      if (model.kind === 'image') {
+        return params.some(p => ['image', 'images', 'mask'].includes(p));
+      }
+      if (model.kind === 'video') {
+        const blocked = ['anymedia/pixverse-v6', 'anymedia/minimax-h3-max', 'anymedia/ltx-2.5-fast', 'anymedia/hailuo-02', 'anymedia/kling-2.5', 'anymedia/wan-3.0'];
+        if (blocked.includes(model.id)) return false;
+        return params.some(p => ['image', 'image_url', 'start_image', 'reference_images'].includes(p)) || params.length === 0;
+      }
+      return false;
+    }
+
+    function calculateImageCostTokens(model, ratio = settings.aspectRatio, quality = settings.imageQuality) {
+      if (!model || !model.billing) return 0;
+      const coeff = Number(model.billing.coefficient?.output ?? 1);
+      if (coeff === 0) return 0;
+      const base = Number(model.billing.base_tokens ?? 100000);
+      if (base === 0) return 0;
+
+      const sizeStr = getSizeFromAspect(ratio);
+      const qScales = model.billing.scales?.quality || {};
+      const sScales = model.billing.scales?.size || {};
+      const qMult = Number(qScales[quality] ?? qScales['auto'] ?? qScales['medium'] ?? 1);
+      const sMult = Number(sScales[sizeStr] ?? sScales['auto'] ?? 1);
+
+      return Math.ceil(Math.round(base * qMult * sMult) * coeff);
+    }
+
+    function calculateVideoCostTokens(model, resolution = settings.resolution, duration = settings.duration) {
+      if (!model || !model.billing) return 0;
+      const coeff = Number(model.billing.coefficient?.output ?? 1);
+      if (coeff === 0) return 0;
+      const rates = model.billing.rates || {};
+      const availableRes = Object.keys(rates);
+      const chosenRes = availableRes.includes(resolution) ? resolution : (availableRes[0] || '480p');
+      const ratePerSec = Number(rates[chosenRes] ?? model.billing.base_tokens ?? 125000);
+      return Math.ceil(ratePerSec * (Number(duration) || 5) * coeff);
+    }
+
+    function getActiveImageModel() {
+      return catalog.image.find(m => m.id === settings.imageModel) || catalog.image[0];
+    }
+
+    function getActiveVideoModel() {
+      return catalog.video.find(m => m.id === settings.videoModel) || catalog.video[0];
+    }
+
+    function updateModelPillsUI() {
+      const imgModel = getActiveImageModel();
+      const imgTokens = calculateImageCostTokens(imgModel, settings.aspectRatio, settings.imageQuality);
+      const imgPrice = formatTokensEquivalent(imgTokens);
+      const imgLabel = document.getElementById('imageModelPillLabel');
+      if (imgLabel && imgModel) {
+        imgLabel.textContent = `🖼️ ${imgModel.name || imgModel.id} · ${imgPrice.compact}`;
+      }
+
+      const vidModel = getActiveVideoModel();
+      const availableRes = Object.keys(vidModel?.billing?.rates || {});
+      if (availableRes.length > 0 && !availableRes.includes(settings.resolution)) {
+        settings.resolution = availableRes[0];
+        localStorage.setItem('sb_def_res', settings.resolution);
+      }
+      const vidTokens = calculateVideoCostTokens(vidModel, settings.resolution, settings.duration);
+      const vidPrice = formatTokensEquivalent(vidTokens);
+      const vidLabel = document.getElementById('videoModelPillLabel');
+      if (vidLabel && vidModel) {
+        vidLabel.textContent = `🎬 ${vidModel.name || vidModel.id} · ${settings.resolution} · ${settings.duration}с · ${vidPrice.compact}`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. СИНХРОНИЗАЦИЯ КАТАЛОГА И БАЛАНСА ANYMODEL
+     * ============================================================================
+     */
+    async function fetchAnymodelBalance(silent = false) {
+      const headerEl = document.getElementById('headerBalanceText');
+      const cornerEl = document.getElementById('canvasCornerBalanceText');
+      const iconEl = document.getElementById('refreshBalanceIcon');
+
+      if (!settings.anymodelKey) {
+        if (headerEl) headerEl.textContent = 'Нет ключа';
+        if (cornerEl) cornerEl.textContent = 'Нет ключа';
+        return;
+      }
+
+      if (iconEl) iconEl.classList.add('animate-spin');
+      try {
+        const res = await fetch('https://anymodel.org/v1/balance', {
+          headers: { 'Authorization': `Bearer ${settings.anymodelKey}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Ошибка ${res.status}`);
+
+        const balTokens = Number(data.balance || 0);
+        const eq = formatTokensEquivalent(balTokens);
+        const formatted = `${balTokens.toLocaleString('ru-RU')} ток. (${eq.usdStr} / ${eq.rubStr})`;
+        const shortFormatted = `${balTokens.toLocaleString('ru-RU')} ток. · ${eq.rubStr}`;
+
+        if (headerEl) headerEl.textContent = formatted;
+        if (cornerEl) cornerEl.textContent = shortFormatted;
+
+        if (!silent) showToast('Остаток баланса AnyModel обновлён', 'success', 2000);
+      } catch (err) {
+        if (headerEl) headerEl.textContent = 'Ошибка';
+        if (cornerEl) cornerEl.textContent = 'Ошибка';
+        if (!silent) showToast(`Баланс: ${err.message}`, 'error');
+      } finally {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+      }
+    }
+
+    async function syncCatalogFromAnymodel(showNotification = false) {
+      if (!settings.anymodelKey) {
+        if (showNotification) showToast('Сначала введи ключ AnyModel в «🔑 Ключи API»', 'warning');
+        return;
+      }
+
+      const icon = document.getElementById('syncCatalogIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const headers = { 'Authorization': `Bearer ${settings.anymodelKey}` };
+        const [imgRes, vidRes] = await Promise.all([
+          fetch('https://anymodel.org/v1/models/image', { headers }),
+          fetch('https://anymodel.org/v1/models/video', { headers })
+        ]);
+
+        if (imgRes.ok) {
+          const imgJson = await imgRes.json();
+          if (Array.isArray(imgJson.data) && imgJson.data.length > 0) {
+            catalog.image = imgJson.data.map(m => {
+              const fallback = DEFAULT_IMAGE_MODELS.find(d => d.id === m.id) || {};
+              return {
+                ...fallback,
+                ...m,
+                name: m.name || fallback.name || m.id,
+                kind: 'image',
+                maxPromptChars: m.maxPromptChars || fallback.maxPromptChars || (m.id.includes('flux') ? 800 : 4000)
+              };
+            });
+          }
+        }
+
+        if (vidRes.ok) {
+          const vidJson = await vidRes.json();
+          if (Array.isArray(vidJson.data) && vidJson.data.length > 0) {
+            catalog.video = vidJson.data.map(m => {
+              const fallback = DEFAULT_VIDEO_MODELS.find(d => d.id === m.id) || {};
+              return {
+                ...fallback,
+                ...m,
+                name: m.name || fallback.name || m.id,
+                kind: 'video',
+                maxPromptChars: m.maxPromptChars || fallback.maxPromptChars || 4096
+              };
+            });
+          }
+        }
+
+        updateModelPillsUI();
+        renderScenes();
+        if (!document.getElementById('modelPickerModal').classList.contains('hidden')) {
+          renderModelPickerList();
+          renderModelPickerParams();
+        }
+        if (showNotification) showToast(`Каталог обновлён: ${catalog.image.length} фото, ${catalog.video.length} видео`, 'success', 2500);
+      } catch (err) {
+        if (showNotification) showToast(`Ошибка каталога: ${err.message}`, 'error');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function fetchModelInfoDetails(modelId) {
+      if (!settings.anymodelKey || catalog.infoLoaded.has(modelId)) return;
+      try {
+        const res = await fetch(`https://anymodel.org/v1/models/info?id=${encodeURIComponent(modelId)}`, {
+          headers: { 'Authorization': `Bearer ${settings.anymodelKey}` }
+        });
+        if (!res.ok) return;
+        const info = await res.json();
+        catalog.infoLoaded.add(modelId);
+
+        const list = info.kind === 'video' ? catalog.video : catalog.image;
+        const idx = list.findIndex(m => m.id === modelId);
+        if (idx !== -1) {
+          list[idx] = {
+            ...list[idx],
+            ...info,
+            name: info.name || list[idx].name,
+            maxPromptChars: info.maxPromptChars || list[idx].maxPromptChars
+          };
+          updateModelPillsUI();
+          if (!document.getElementById('modelPickerModal').classList.contains('hidden')) {
+            renderModelPickerList();
+            renderModelPickerParams();
+          }
+        }
+      } catch (e) {
+        console.warn('Model info fetch skipped:', e);
+      }
+    }
+
+    document.getElementById('refreshBalanceBtn').addEventListener('click', () => {
+      fetchAnymodelBalance(false);
+      syncCatalogFromAnymodel(false);
+    });
+
+    /**
+     * ============================================================================
+     * 4. МОДАЛЬНОЕ ОКНО ВЫБОРА МОДЕЛИ И КАЛЬКУЛЯТОР ЦЕНЫ
+     * ============================================================================
+     */
+    function openModelPicker(kind) {
+      pickerState.kind = kind;
+      pickerState.filter = 'all';
+      document.getElementById('modelSearchInput').value = '';
+      document.getElementById('modelPickerTitle').textContent = kind === 'image' ? '🖼️ Выбор модели фото' : '🎬 Выбор модели видео';
+      document.getElementById('modelPickerModal').classList.remove('hidden');
+
+      const activeId = kind === 'image' ? settings.imageModel : settings.videoModel;
+      fetchModelInfoDetails(activeId);
+
+      renderModelPickerFilters();
+      renderModelPickerList();
+      renderModelPickerParams();
+    }
+
+    function closeModelPicker() {
+      document.getElementById('modelPickerModal').classList.add('hidden');
+      updateModelPillsUI();
+      renderScenes();
+    }
+
+    function setPickerFilter(filter) {
+      pickerState.filter = filter;
+      renderModelPickerFilters();
+      renderModelPickerList();
+    }
+
+    function toggleFavoriteModel(event, modelId) {
+      event.stopPropagation();
+      if (settings.favorites.includes(modelId)) {
+        settings.favorites = settings.favorites.filter(id => id !== modelId);
+      } else {
+        settings.favorites.push(modelId);
+      }
+      localStorage.setItem('sb_fav_models', JSON.stringify(settings.favorites));
+      renderModelPickerList();
+    }
+
+    function selectModelInPicker(modelId) {
+      if (pickerState.kind === 'image') {
+        settings.imageModel = modelId;
+        localStorage.setItem('sb_def_img_model', modelId);
+      } else {
+        settings.videoModel = modelId;
+        localStorage.setItem('sb_def_vid_model', modelId);
+        const m = getActiveVideoModel();
+        const rates = Object.keys(m?.billing?.rates || {});
+        if (rates.length > 0 && !rates.includes(settings.resolution)) {
+          settings.resolution = rates[0];
+          localStorage.setItem('sb_def_res', settings.resolution);
+        }
+      }
+      fetchModelInfoDetails(modelId);
+      updateModelPillsUI();
+      renderModelPickerList();
+      renderModelPickerParams();
+    }
+
+    function renderModelPickerFilters() {
+      const container = document.getElementById('modelFilterChips');
+      const filters = [
+        { id: 'all', label: 'Все' },
+        { id: 'fav', label: '⭐ Избранные' },
+        { id: 'free', label: '🆓 Бесплатные' },
+        { id: 'ref', label: '🖼️ С референсом' }
+      ];
+      container.innerHTML = filters.map(f => {
+        const active = pickerState.filter === f.id;
+        return `
+          <button onclick="setPickerFilter('${f.id}')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition"
+            style="${active
+              ? 'background-color: var(--accent-sage); color: #FAF8F3;'
+              : 'background-color: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-soft);'}">
+            ${f.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderModelPickerList() {
+      const container = document.getElementById('modelPickerList');
+      const query = document.getElementById('modelSearchInput').value.trim().toLowerCase();
+      const isImage = pickerState.kind === 'image';
+      const activeId = isImage ? settings.imageModel : settings.videoModel;
+      let items = [...(isImage ? catalog.image : catalog.video)];
+
+      if (query) {
+        items = items.filter(m =>
+          (m.name || '').toLowerCase().includes(query) ||
+          (m.id || '').toLowerCase().includes(query)
+        );
+      }
+
+      if (pickerState.filter === 'fav') {
+        items = items.filter(m => settings.favorites.includes(m.id));
+      } else if (pickerState.filter === 'free') {
+        items = items.filter(m => Number(m.billing?.coefficient?.output ?? 1) === 0 || Number(m.billing?.base_tokens ?? 1) === 0);
+      } else if (pickerState.filter === 'ref') {
+        items = items.filter(m => doesModelSupportRef(m));
+      }
+
+      // Сортировка: избранные и бесплатные наверху
+      items.sort((a, b) => {
+        const aFav = settings.favorites.includes(a.id) ? 1 : 0;
+        const bFav = settings.favorites.includes(b.id) ? 1 : 0;
+        if (aFav !== bFav) return bFav - aFav;
+        const aFree = Number(a.billing?.coefficient?.output ?? 1) === 0 ? 1 : 0;
+        const bFree = Number(b.billing?.coefficient?.output ?? 1) === 0 ? 1 : 0;
+        if (aFree !== bFree) return bFree - aFree;
+        return (a.name || a.id).localeCompare(b.name || b.id);
+      });
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-xs" style="color: var(--text-secondary);">Ничего не найдено по этому фильтру.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(m => {
+        const selected = m.id === activeId;
+        const isFav = settings.favorites.includes(m.id);
+        const tokens = isImage
+          ? calculateImageCostTokens(m, settings.aspectRatio, settings.imageQuality)
+          : calculateVideoCostTokens(m, settings.resolution, settings.duration);
+        const eq = formatTokensEquivalent(tokens);
+        const isFree = tokens === 0;
+        const hasRef = doesModelSupportRef(m);
+
+        return `
+          <div onclick="selectModelInPicker('${m.id}')"
+            class="cursor-pointer rounded-2xl p-3 border flex items-center justify-between gap-2.5 transition"
+            style="${selected
+              ? 'background-color: var(--accent-sage-soft); border-color: var(--accent-sage);'
+              : 'background-color: var(--bg-card); border-color: var(--border-soft);'}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <button onclick="toggleFavoriteModel(event, '${m.id}')" title="Закрепить в избранном"
+                class="text-base leading-none pt-0.5 shrink-0 transition active:scale-90"
+                style="color: ${isFav ? 'var(--accent-amber)' : 'var(--text-muted)'};">
+                ${isFav ? '★' : '☆'}
+              </button>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">${escapeHtml(m.name || m.id)}</span>
+                  ${isFree ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold" style="background-color: var(--accent-sage-soft); color: var(--accent-sage); border: 1px solid var(--accent-sage-border);">🆓 Бесплатно</span>` : ''}
+                  ${hasRef
+                    ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium" style="background-color: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-soft);">🖼️ Референс</span>`
+                    : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium" style="background-color: var(--bg-subtle); color: var(--text-muted);">📝 Текст</span>`}
+                </div>
+                <div class="text-[10px] truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(m.id)} · лимит ${m.maxPromptChars || 4000} симв.</div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold tabular-nums" style="color: ${isFree ? 'var(--accent-sage)' : 'var(--accent-terra)'};">
+                ${isFree ? '0 ₽' : `${eq.usdStr} / ${eq.rubStr}`}
+              </div>
+              <div class="text-[10px] tabular-nums" style="color: var(--text-secondary);">
+                ${eq.tokensStr}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPickerParam(param, val) {
+      if (param === 'aspectRatio') {
+        settings.aspectRatio = val;
+        localStorage.setItem('sb_def_aspect', val);
+      } else if (param === 'imageQuality') {
+        settings.imageQuality = val;
+        localStorage.setItem('sb_def_img_qual', val);
+      } else if (param === 'resolution') {
+        settings.resolution = val;
+        localStorage.setItem('sb_def_res', val);
+      } else if (param === 'duration') {
+        settings.duration = Number(val);
+        localStorage.setItem('sb_def_dur', String(settings.duration));
+      }
+      updateModelPillsUI();
+      renderModelPickerList();
+      renderModelPickerParams();
+    }
+
+    function renderModelPickerParams() {
+      const area = document.getElementById('modelPickerParamsArea');
+      const priceEl = document.getElementById('modelPickerLivePrice');
+
+      if (pickerState.kind === 'image') {
+        const m = getActiveImageModel();
+        const aspects = ['16:9', '9:16', '1:1'];
+        const qKeys = Object.keys(m?.billing?.scales?.quality || {});
+
+        area.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">Формат:</span>
+              ${aspects.map(a => `
+                <button onclick="setPickerParam('aspectRatio', '${a}')"
+                  class="px-2.5 py-1 rounded-xl text-[11px] font-semibold transition"
+                  style="${settings.aspectRatio === a
+                    ? 'background-color: var(--accent-sage); color: #FAF8F3;'
+                    : 'background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-soft);'}">
+                  ${a}
+                </button>
+              `).join('')}
+            </div>
+
+            ${qKeys.length > 0 ? `
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">Качество:</span>
+                ${qKeys.map(q => `
+                  <button onclick="setPickerParam('imageQuality', '${q}')"
+                    class="px-2 py-1 rounded-xl text-[11px] font-semibold transition"
+                    style="${settings.imageQuality === q
+                      ? 'background-color: var(--accent-sage); color: #FAF8F3;'
+                      : 'background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-soft);'}">
+                    ${q}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        const tokens = calculateImageCostTokens(m, settings.aspectRatio, settings.imageQuality);
+        const eq = formatTokensEquivalent(tokens);
+        priceEl.style.color = tokens === 0 ? 'var(--accent-sage)' : 'var(--accent-terra)';
+        priceEl.textContent = tokens === 0
+          ? '0 токенов · Бесплатно'
+          : `${eq.tokensStr} · ${eq.usdStr} / ${eq.rubStr}`;
+      } else {
+        const m = getActiveVideoModel();
+        const resOptions = Object.keys(m?.billing?.rates || {});
+        const resolutions = resOptions.length > 0 ? resOptions : ['480p', '720p'];
+        const durations = [5, 6, 8, 10];
+
+        area.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-[11px] font-semibold mr-1" style="color: var(--text-secondary);">Разрешение:</span>
+              ${resolutions.map(r => `
+                <button onclick="setPickerParam('resolution', '${r}')"
+                  class="px-2 py-1 rounded-xl text-[11px] font-semibold transition"
+                  style="${settings.resolution === r
+                    ? 'background-color: var(--accent-terra); color: #FAF8F3;'
+                    : 'background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-soft);'}">
+                  ${r}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-semibold mr-1" style="color: var(--text-secondary);">Секунды:</span>
+              ${durations.map(d => `
+                <button onclick="setPickerParam('duration', ${d})"
+                  class="px-2 py-1 rounded-xl text-[11px] font-semibold transition"
+                  style="${settings.duration === d
+                    ? 'background-color: var(--accent-terra); color: #FAF8F3;'
+                    : 'background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-soft);'}">
+                  ${d}с
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const tokens = calculateVideoCostTokens(m, settings.resolution, settings.duration);
+        const eq = formatTokensEquivalent(tokens);
+        priceEl.style.color = tokens === 0 ? 'var(--accent-sage)' : 'var(--accent-terra)';
+        priceEl.textContent = tokens === 0
+          ? '0 токенов · Бесплатно'
+          : `${eq.tokensStr} · ${eq.usdStr} / ${eq.rubStr}`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. УПРАВЛЕНИЕ РАЗДЕЛИТЕЛЕМ ОКОН, ТЕМОЙ И ПЕРСОНАЖАМИ
+     * ============================================================================
+     */
+    const videoUrlCache = new Map();
+    function getSceneVideoUrl(scene) {
+      if (!scene.videoBlob) return null;
+      if (videoUrlCache.has(scene.id)) return videoUrlCache.get(scene.id);
+      const url = URL.createObjectURL(scene.videoBlob);
+      videoUrlCache.set(scene.id, url);
+      return url;
+    }
+    function revokeSceneVideoUrl(sceneId) {
+      if (videoUrlCache.has(sceneId)) {
+        URL.revokeObjectURL(videoUrlCache.get(sceneId));
+        videoUrlCache.delete(sceneId);
+      }
+    }
+
+    let saveDebounce = null;
+    function scheduleSave() {
+      clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(() => saveProjectToDB(studioState), 250);
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (settings.darkTheme) {
+        root.classList.add('dark-theme');
+        if (icon) icon.textContent = '☀️';
+      } else {
+        root.classList.remove('dark-theme');
+        if (icon) icon.textContent = '🌙';
+      }
+      renderFlowLines();
+    }
+
+    function toggleTheme() {
+      settings.darkTheme = !settings.darkTheme;
+      localStorage.setItem('sb_soft_dark', String(settings.darkTheme));
+      applyTheme();
+    }
+
+    function applySplitLayout() {
+      const workspace = document.getElementById('splitWorkspace');
+      const chatPane = document.getElementById('chatPane');
+      const splitter = document.getElementById('paneSplitter');
+      const btn = document.getElementById('splitOrientationBtn');
+
+      if (settings.splitVertical) {
+        workspace.classList.remove('flex-row');
+        workspace.classList.add('flex-col');
+        splitter.className = 'h-1.5 w-full cursor-row-resize shrink-0 relative flex items-center justify-center z-20';
+        splitter.innerHTML = '<div class="h-0.5 w-8 rounded-full opacity-50" style="background-color: var(--text-secondary);"></div>';
+        if (btn) btn.textContent = '⊟';
+      } else {
+        workspace.classList.remove('flex-col');
+        workspace.classList.add('flex-row');
+        splitter.className = 'w-1.5 h-full cursor-col-resize shrink-0 relative flex items-center justify-center z-20';
+        splitter.innerHTML = '<div class="w-0.5 h-8 rounded-full opacity-50" style="background-color: var(--text-secondary);"></div>';
+        if (btn) btn.textContent = '◫';
+      }
+
+      const clamped = Math.min(72, Math.max(25, settings.splitRatio));
+      chatPane.style.flexBasis = `${clamped}%`;
+      requestAnimationFrame(() => renderFlowLines());
+    }
+
+    function toggleSplitOrientation() {
+      settings.splitVertical = !settings.splitVertical;
+      localStorage.setItem('sb_split_vertical', String(settings.splitVertical));
+      applySplitLayout();
+    }
+
+    (function initSplitterDrag() {
+      const workspace = document.getElementById('splitWorkspace');
+      const chatPane = document.getElementById('chatPane');
+      const splitter = document.getElementById('paneSplitter');
+      let draggingSplit = false;
+
+      splitter.addEventListener('pointerdown', (e) => {
+        draggingSplit = true;
+        splitter.classList.add('active');
+        splitter.setPointerCapture(e.pointerId);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!draggingSplit) return;
+        const rect = workspace.getBoundingClientRect();
+        let pct = settings.splitVertical
+          ? ((e.clientY - rect.top) / rect.height) * 100
+          : ((e.clientX - rect.left) / rect.width) * 100;
+        pct = Math.min(72, Math.max(25, Math.round(pct)));
+        settings.splitRatio = pct;
+        chatPane.style.flexBasis = `${pct}%`;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!draggingSplit) return;
+        draggingSplit = false;
+        splitter.classList.remove('active');
+        localStorage.setItem('sb_split_ratio', String(settings.splitRatio));
+        renderFlowLines();
+      });
+    })();
+
+    function toggleHeroSelection(charId) {
+      if (!Array.isArray(studioState.selectedCharacterIds)) {
+        studioState.selectedCharacterIds = studioState.characters.map(c => c.id);
+      }
+      if (studioState.selectedCharacterIds.includes(charId)) {
+        studioState.selectedCharacterIds = studioState.selectedCharacterIds.filter(id => id !== charId);
+      } else {
+        studioState.selectedCharacterIds.push(charId);
+      }
+      scheduleSave();
+      updateFixedIndicators();
+    }
+
+    function toggleLocationSelection(locId) {
+      studioState.selectedLocationId = studioState.selectedLocationId === locId ? null : locId;
+      scheduleSave();
+      updateFixedIndicators();
+    }
+
+    function updateFixedIndicators() {
+      const styleCount = (studioState.globalInstructions.trim() ? 1 : 0) + (studioState.styleMoodboard?.length || 0);
+      const count = styleCount + studioState.characters.length + (studioState.locations?.length || 0);
+      const badge = document.getElementById('fixedCountBadge');
+      if (badge) badge.textContent = `🔒 ${count}`;
+
+      if (!Array.isArray(studioState.selectedCharacterIds)) {
+        studioState.selectedCharacterIds = studioState.characters.map(c => c.id);
+      }
+
+      const chipsEl = document.getElementById('activeHeroChips');
+      if (chipsEl) {
+        const heroHtml = studioState.characters.map(c => {
+          const active = studioState.selectedCharacterIds.includes(c.id);
+          return `
+            <button onclick="toggleHeroSelection('${c.id}')" title="Нажми, чтобы включить/исключить героя в следующей сцене"
+              class="px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap flex items-center gap-1 transition"
+              style="${active
+                ? 'background-color: var(--accent-sage-soft); color: var(--accent-sage); border: 1px solid var(--accent-sage);'
+                : 'background-color: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-soft); opacity: 0.7;'}">
+              ${c.referenceImage ? `<img src="${c.referenceImage}" class="w-3 h-3 rounded-full object-cover" />` : '<span>🦊</span>'}
+              <span>${escapeHtml(c.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const locHtml = (studioState.locations || []).map(l => {
+          const active = studioState.selectedLocationId === l.id;
+          const icon = l.mode === 'structure' ? '🏠' : '🌲';
+          return `
+            <button onclick="toggleLocationSelection('${l.id}')"
+              title="${l.mode === 'structure' ? 'Режим постройки: держит форму дома по картинке-референсу' : 'Режим атмосферы: держит только стиль локации без копирования фона'}"
+              class="px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap flex items-center gap-1 transition"
+              style="${active
+                ? 'background-color: var(--accent-terra-soft); color: var(--accent-terra); border: 1px solid var(--accent-terra);'
+                : 'background-color: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-soft); opacity: 0.7;'}">
+              <span>${icon}</span>
+              <span>${escapeHtml(l.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        chipsEl.innerHTML = heroHtml + (locHtml ? `<span class="opacity-30 text-[10px]">|</span>` + locHtml : '');
+      }
+    }
+
+    function showToast(message, type = 'info', duration = 3500) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.style.backgroundColor = 'var(--bg-card)';
+      toast.style.borderColor = type === 'error' ? 'var(--accent-terra)' : 'var(--accent-sage-border)';
+      toast.style.color = 'var(--text-primary)';
+      toast.className = 'pointer-events-auto border rounded-2xl px-3.5 py-2.5 shadow-lg text-xs leading-snug transition-all duration-300 transform -translate-y-2 opacity-0';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('-translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getSizeFromAspect(ratio) {
+      if (ratio === '9:16') return '768x1344';
+      if (ratio === '1:1') return '1024x1024';
+      return '1344x768';
+    }
+
+    function getAspectClass(ratio) {
+      if (ratio === '9:16') return 'aspect-[9/16] max-h-[210px] mx-auto';
+      if (ratio === '1:1') return 'aspect-square max-h-[195px] mx-auto';
+      return 'aspect-video w-full';
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function resizeImageDataUrl(dataUrl, maxSide = 1280) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width <= maxSide && height <= maxSide) return resolve(dataUrl);
+          if (width > height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.9));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    let pendingUploadCallback = null;
+    const hiddenFileInput = document.getElementById('hiddenFileInput');
+    hiddenFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !pendingUploadCallback) return;
+      const optimized = await resizeImageDataUrl(await blobToDataURL(file));
+      pendingUploadCallback(optimized);
+      hiddenFileInput.value = '';
+      pendingUploadCallback = null;
+    });
+
+    function triggerImageUpload(cb) {
+      pendingUploadCallback = cb;
+      hiddenFileInput.click();
+    }
+
+    function attachImageToChat() {
+      triggerImageUpload((dataUrl) => {
+        attachedChatImage = dataUrl;
+        document.getElementById('attachedImageThumb').src = dataUrl;
+        document.getElementById('attachedImageBox').classList.remove('hidden');
+        document.getElementById('attachedImageBox').classList.add('flex');
+      });
+    }
+
+    function clearAttachedImage() {
+      attachedChatImage = null;
+      document.getElementById('attachedImageBox').classList.add('hidden');
+      document.getElementById('attachedImageBox').classList.remove('flex');
+    }
+
+    document.addEventListener('paste', async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          const optimized = await resizeImageDataUrl(await blobToDataURL(file));
+          attachedChatImage = optimized;
+          document.getElementById('attachedImageThumb').src = optimized;
+          document.getElementById('attachedImageBox').classList.remove('hidden');
+          document.getElementById('attachedImageBox').classList.add('flex');
+          showToast('Фото прикреплено к чату', 'success', 2000);
+          break;
+        }
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 6. ЧАТ-РЕЖИССЁР (GOOGLE GEMINI API + УЧЁТ ЛИМИТА СИМВОЛОВ МОДЕЛИ)
+     * ============================================================================
+     */
+    function fillChatPrompt(text) {
+      const input = document.getElementById('chatInput');
+      input.value = text;
+      input.focus();
+    }
+
+    function handleChatKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    }
+
+    function addChatMessage(role, text, extra = {}) {
+      const msg = {
+        id: generateId('msg'),
+        role,
+        text,
+        previewImage: extra.previewImage || null,
+        sceneNumber: extra.sceneNumber || null
+      };
+      studioState.messages.push(msg);
+      scheduleSave();
+      renderChatMessages();
+      return msg;
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chatMessagesContainer');
+      if (!container) return;
+
+      container.innerHTML = studioState.messages.map((m) => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'}">
+            <div class="max-w-[94%] rounded-2xl px-3 py-2 text-[11px] sm:text-xs leading-relaxed whitespace-pre-line ${isUser ? 'rounded-br-sm' : 'rounded-bl-sm border'}"
+              style="${isUser
+                ? 'background-color: var(--accent-sage); color: #FAF8F3;'
+                : 'background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);'}">
+              <div>${escapeHtml(m.text)}</div>
+
+              ${m.previewImage ? `
+                <div class="mt-2 rounded-xl overflow-hidden border" style="border-color: var(--border-soft); background-color: var(--bg-subtle);">
+                  <img src="${m.previewImage}" alt="Превью кадра" class="w-full max-h-32 object-contain" />
+                </div>
+              ` : ''}
+
+              ${m.sceneNumber ? `
+                <button onclick="focusSceneOnCanvas(${m.sceneNumber})"
+                  class="mt-1.5 btn-sage-soft px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1 active:scale-95 transition">
+                  <span>Найти Сцену ${m.sceneNumber} →</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') + (isAgentThinking ? `
+        <div class="flex items-start">
+          <div class="rounded-2xl rounded-bl-sm border px-3 py-2 text-[11px] flex items-center gap-1.5"
+            style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-secondary);">
+            <span class="inline-block w-1.5 h-1.5 rounded-full animate-ping" style="background-color: var(--accent-sage);"></span>
+            <span>Режиссёр готовит сцену...</span>
+          </div>
+        </div>
+      ` : '');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function getOrCreateSceneByNumber(num, title = '') {
+      let scene = studioState.scenes.find(s => s.number === num);
+      if (!scene) {
+        const last = studioState.scenes[studioState.scenes.length - 1];
+        const nextX = last ? last.x + CARD_WIDTH + 38 : 0;
+        const nextY = last ? last.y : 0;
+        scene = {
+          id: generateId('scene'),
+          number: num,
+          title: title || `Сцена ${num}`,
+          x: nextX,
+          y: nextY,
+          aspectRatio: settings.aspectRatio || '16:9',
+          imagePrompt: '',
+          videoPrompt: '',
+          imageDataUrl: null,
+          videoBlob: null,
+          activeView: 'image',
+          isGeneratingImage: false,
+          isGeneratingVideo: false,
+          videoStatusText: ''
+        };
+        studioState.scenes.push(scene);
+        studioState.scenes.sort((a, b) => a.number - b.number);
+      } else if (title) {
+        scene.title = title;
+      }
+      return scene;
+    }
+
+    async function sendChatMessage() {
+      const inputEl = document.getElementById('chatInput');
+      const userText = inputEl.value.trim();
+      const attachedImg = attachedChatImage;
+
+      if (!userText && !attachedImg) return;
+      if (!settings.geminiKey) {
+        showToast('Добавь бесплатный ключ Google Gemini в «🔑 Ключи API»', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      inputEl.value = '';
+      clearAttachedImage();
+
+      addChatMessage('user', userText || 'Оживи прикреплённое фото', { previewImage: attachedImg });
+
+      isAgentThinking = true;
+      renderChatMessages();
+
+      const activeImgModel = getActiveImageModel();
+      const activeVidModel = getActiveVideoModel();
+      const maxImgChars = Math.max(300, (activeImgModel?.maxPromptChars || 800) - 40);
+      const maxVidChars = Math.max(300, (activeVidModel?.maxPromptChars || 4000) - 100);
+
+      const selectedChars = studioState.characters.filter(c => studioState.selectedCharacterIds.includes(c.id));
+      const charsContext = selectedChars.length > 0
+        ? selectedChars.map(c => `- ${c.name} (hasReference: ${Boolean(c.referenceImage)}): ${c.description}`).join('\n')
+        : 'No active characters selected.';
+
+      const activeLoc = (studioState.locations || []).find(l => l.id === studioState.selectedLocationId);
+      const locationContext = activeLoc
+        ? `- Active Location: "${activeLoc.name}" | Mode: ${activeLoc.mode === 'structure'
+            ? 'EXACT BUILDING/STRUCTURE (preserve exact architectural shape, roof, windows and details from reference image)'
+            : 'ATMOSPHERE & STYLE ONLY (keep lighting, color palette and nature style, do NOT copy exact camera angle or static background layout)'} | Description: ${activeLoc.description}`
+        : 'No specific location selected.';
+
+      const scenesContext = studioState.scenes.length > 0
+        ? studioState.scenes.map(s => `- Scene ${s.number} ("${s.title}"): hasImage=${Boolean(s.imageDataUrl)}, hasVideo=${Boolean(s.videoBlob)}, imagePrompt="${s.imagePrompt.slice(0, 100)}"`).join('\n')
+        : 'Canvas is empty.';
+
+      const recentHistory = studioState.messages.slice(-8).map(m => `${m.role === 'user' ? 'User' : 'Director'}: ${m.text}`).join('\n');
+
+      const systemPrompt = `You are an AI Animation Director controlling a 2D storyboard canvas next to this chat.
+The user writes in Russian. Reply briefly in friendly Russian and return a JSON action to update the canvas.
+
+FIXED GLOBAL STYLE:
+${studioState.globalInstructions || '3D Pixar animation style, warm soft lighting'}
+
+FIXED NEGATIVE RULES (AVOID):
+${studioState.negativeInstructions || 'no text, no watermarks'}
+
+ACTIVE CHARACTERS FOR THIS SCENE:
+${charsContext}
+
+ACTIVE LOCATION FOR THIS SCENE:
+${locationContext}
+
+CURRENT SCENES ON CANVAS:
+${scenesContext}
+
+USER ATTACHED IMAGE IN THIS TURN: ${Boolean(attachedImg)}
+
+Available action types:
+- "create_or_update_scene": Draw/create/redraw a static frame on the canvas.
+- "animate_scene": Animate an existing scene (or attached image) into video.
+- "continue_scene": Extract the last frame of an existing animated scene and continue it into the next scene.
+- "none": Conversational answer only.
+
+STRICT PROMPT LENGTH LIMITS (CRITICAL):
+1. "image_prompt": English only, STRICTLY <= ${maxImgChars} characters! Incorporate FIXED GLOBAL STYLE, exact appearance of active characters, and active location rules. If location mode is "ATMOSPHERE & STYLE ONLY", describe a fresh camera angle/composition while keeping the same forest/environment style. If location mode is "EXACT BUILDING/STRUCTURE", explicitly describe preserving the exact building architecture.
+2. "video_prompt": English only, STRICTLY <= ${maxVidChars} characters! Describe silent character motion, facial expressions, and camera movement (no spoken dialogue).
+3. If user attached an image without naming a scene number, assign scene_number = ${studioState.scenes.length + 1}.
+
+Return ONLY valid JSON:
+{
+  "reply": "Короткий дружелюбный ответ на русском",
+  "action": {
+    "type": "create_or_update_scene" | "animate_scene" | "continue_scene" | "none",
+    "scene_number": 1,
+    "title": "Короткое название сцены",
+    "character_names": ["Лисёнок Рыжик"],
+    "image_prompt": "English image prompt <= ${maxImgChars} chars",
+    "video_prompt": "English motion prompt <= ${maxVidChars} chars"
+  }
+}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: `Chat history:\n${recentHistory}\n\nLatest user message: ${userText || 'Оживи это фото'}` }] }],
+            generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Ошибка Gemini (${res.status})`);
+
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        const action = parsed.action || { type: 'none' };
+
+        isAgentThinking = false;
+        addChatMessage('assistant', parsed.reply || 'Выполняю!', {
+          sceneNumber: action?.type !== 'none' ? action?.scene_number : null
+        });
+
+        if (!action || action.type === 'none') return;
+
+        const sceneNum = Number(action.scene_number) || 1;
+        const scene = getOrCreateSceneByNumber(sceneNum, action.title);
+        if (attachedImg) scene.imageDataUrl = attachedImg;
+        if (action.image_prompt) scene.imagePrompt = action.image_prompt.slice(0, maxImgChars);
+        if (action.video_prompt) scene.videoPrompt = action.video_prompt.slice(0, maxVidChars);
+        scene.aspectRatio = settings.aspectRatio || scene.aspectRatio || '16:9';
+        if (activeLoc) {
+          scene.locationName = activeLoc.name;
+          scene.locationMode = activeLoc.mode;
+        }
+
+        scheduleSave();
+        renderScenes();
+        focusSceneOnCanvas(sceneNum);
+
+        if (action.type === 'create_or_update_scene') {
+          await executeImageGeneration(scene.id, action.character_names || []);
+        } else if (action.type === 'animate_scene') {
+          await executeVideoGeneration(scene.id);
+        } else if (action.type === 'continue_scene') {
+          await executeContinueFromScene(sceneNum, action.title, action.video_prompt);
+        }
+      } catch (err) {
+        isAgentThinking = false;
+        renderChatMessages();
+        addChatMessage('assistant', `⚠️ Ошибка: ${err.message}`);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. ГЕНЕРАЦИЯ КАРТИНОК И ВИДЕО ЧЕРЕЗ ANYMODEL API (С УЧЁТОМ МОДЕЛИ И РЕЖИМА ЛОКАЦИИ)
+     * ============================================================================
+     */
+    async function executeImageGeneration(sceneId, matchedCharacterNames = []) {
+      const scene = studioState.scenes.find(s => s.id === sceneId);
+      if (!scene) return;
+
+      if (!settings.anymodelKey) {
+        showToast('Добавь ключ AnyModel в «🔑 Ключи API»', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      const imgModel = getActiveImageModel();
+      const modelId = imgModel?.id || 'am/flux.2-klein-4b';
+      const limit = Math.max(200, (imgModel?.maxPromptChars || 800) - 20);
+      const rawPrompt = (scene.imagePrompt || scene.title || '3D animated scene').trim();
+      const safePrompt = rawPrompt.slice(0, limit);
+
+      // 1. Собираем референсы активных героев
+      const activeChars = studioState.characters.filter(c => studioState.selectedCharacterIds.includes(c.id));
+      const refImages = activeChars
+        .filter(c => c.referenceImage && (
+          matchedCharacterNames.length === 0 ||
+          matchedCharacterNames.some(n => c.name.toLowerCase().includes(n.toLowerCase())) ||
+          rawPrompt.toLowerCase().includes(c.name.toLowerCase())
+        ))
+        .map(c => c.referenceImage);
+
+      // 2. Если активна локация в режиме "Точная постройка" (structure) — добавляем её референс в массив!
+      // В режиме "Атмосфера" (atmosphere) и для Moodboard стиля картинка НЕ добавляется, чтобы не дублировать фон.
+      const activeLoc = (studioState.locations || []).find(l => l.id === studioState.selectedLocationId);
+      if (activeLoc && activeLoc.mode === 'structure' && activeLoc.referenceImage) {
+        refImages.push(activeLoc.referenceImage);
+      }
+
+      const canTryRef = doesModelSupportRef(imgModel) && refImages.length > 0;
+
+      scene.isGeneratingImage = true;
+      scene.activeView = 'image';
+      renderScenes();
+
+      const size = getSizeFromAspect(scene.aspectRatio);
+
+      async function callImageEndpoint(withRefs) {
+        let finalPrompt = safePrompt;
+        if (withRefs && modelId.includes('seedance') && refImages.length > 0) {
+          const tags = refImages.map((_, idx) => `@image${idx + 1}`).join(' ');
+          if (!finalPrompt.includes('@image1')) {
+            finalPrompt = `${tags} ${finalPrompt}`.slice(0, limit);
+          }
+        }
+
+        const payload = {
+          model: modelId,
+          prompt: finalPrompt,
+          n: 1,
+          size,
+          response_format: 'b64_json'
+        };
+        if (imgModel?.billing?.scales?.quality && settings.imageQuality) {
+          payload.quality = settings.imageQuality;
+        }
+        if (withRefs && refImages.length > 0) {
+          payload.images = refImages.slice(0, 4);
+        }
+        const res = await fetch('https://anymodel.org/v1/images/generations', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${settings.anymodelKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        return { res, data };
+      }
+
+      try {
+        let { res, data } = await callImageEndpoint(canTryRef);
+
+        if (!res.ok && (data?.error?.code === 'reference_images_unsupported' || res.status === 400) && canTryRef) {
+          if (!settings.textOnlyModels.includes(modelId)) {
+            settings.textOnlyModels.push(modelId);
+            localStorage.setItem('sb_text_only_models', JSON.stringify(settings.textOnlyModels));
+          }
+          ({ res, data } = await callImageEndpoint(false));
+        }
+
+        if (!res.ok) throw new Error(data?.error?.message || `Ошибка генерации фото (${res.status})`);
+
+        const item = data?.data?.[0];
+        if (item?.b64_json) {
+          const mime = item.b64_json.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+          scene.imageDataUrl = `data:${mime};base64,${item.b64_json}`;
+        } else if (item?.url) {
+          const imgRes = await fetch(item.url);
+          scene.imageDataUrl = await blobToDataURL(await imgRes.blob());
+        } else {
+          throw new Error('Модель не вернула изображение');
+        }
+
+        scheduleSave();
+        fetchAnymodelBalance(true);
+        addChatMessage('assistant', `🖼️ Кадр для Сцены ${scene.number} (${imgModel?.name || modelId}) готов!`, {
+          previewImage: scene.imageDataUrl,
+          sceneNumber: scene.number
+        });
+      } catch (err) {
+        addChatMessage('assistant', `⚠️ Ошибка фото (Сцена ${scene.number}): ${err.message}`);
+      } finally {
+        scene.isGeneratingImage = false;
+        renderScenes();
+      }
+    }
+
+    async function executeVideoGeneration(sceneId) {
+      const scene = studioState.scenes.find(s => s.id === sceneId);
+      if (!scene) return;
+
+      if (!settings.anymodelKey) {
+        showToast('Добавь ключ AnyModel в «🔑 Ключи API»', 'warning');
+        openSettingsModal();
+        return;
+      }
+      if (!scene.imageDataUrl) {
+        showToast('Сначала нужен кадр (картинка) для этой сцены', 'warning');
+        return;
+      }
+
+      const vidModel = getActiveVideoModel();
+      const modelId = vidModel?.id || 'xai/grok-imagine-video';
+      const maxChars = Math.max(300, (vidModel?.maxPromptChars || 4096) - 50);
+      let motionPrompt = (scene.videoPrompt || scene.imagePrompt || 'Smooth gentle character animation, cinematic camera').trim().slice(0, maxChars);
+
+      const availableRes = Object.keys(vidModel?.billing?.rates || {});
+      const resolution = (availableRes.length > 0 && !availableRes.includes(settings.resolution))
+        ? availableRes[0]
+        : (settings.resolution || '480p');
+      const duration = Number(settings.duration) || 5;
+
+      scene.isGeneratingVideo = true;
+      scene.videoStatusText = 'Запуск...';
+      renderScenes();
+
+      try {
+        const isSeedance = modelId.includes('seedance');
+        const body = {
+          model: modelId,
+          prompt: isSeedance && !motionPrompt.includes('@image1') ? `@image1 ${motionPrompt}` : motionPrompt,
+          duration,
+          resolution,
+          aspect_ratio: scene.aspectRatio || '16:9'
+        };
+
+        if (isSeedance) {
+          body.reference_images = [scene.imageDataUrl];
+        } else {
+          body.image = scene.imageDataUrl;
+        }
+
+        const createRes = await fetch('https://anymodel.org/v1/videos/generations', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${settings.anymodelKey}`,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': (crypto.randomUUID ? crypto.randomUUID() : generateId('idem'))
+          },
+          body: JSON.stringify(body)
+        });
+
+        const ticket = createRes.headers.get('x-9router-connection-id');
+        const createData = await createRes.json();
+        if (!createRes.ok) throw new Error(createData?.error?.message || `Ошибка запуска видео (${createRes.status})`);
+
+        const requestId = createData.request_id || createData.id;
+        if (!requestId) throw new Error('Не получен ID задачи видео');
+
+        fetchAnymodelBalance(true);
+
+        let attempts = 0;
+        while (attempts < 90) {
+          attempts++;
+          scene.videoStatusText = `Рендер ${attempts * 4}с...`;
+          const badgeEl = document.getElementById(`vid-progress-${scene.id}`);
+          if (badgeEl) badgeEl.textContent = scene.videoStatusText;
+
+          await new Promise(r => setTimeout(r, 4000));
+
+          const headers = { 'Authorization': `Bearer ${settings.anymodelKey}` };
+          if (ticket) headers['x-9router-connection-id'] = ticket;
+
+          const pollRes = await fetch(`https://anymodel.org/v1/videos/${encodeURIComponent(requestId)}`, { headers });
+          const pollData = await pollRes.json();
+          const st = String(pollData.status || pollData.state || '').toLowerCase();
+
+          if (st === 'completed' || st === 'succeeded' || st === 'done' || pollData.video_url || pollData.url) {
+            scene.videoStatusText = 'Скачиваю...';
+            const contentRes = await fetch(`https://anymodel.org/v1/videos/${encodeURIComponent(requestId)}/content`, { headers });
+            if (!contentRes.ok) throw new Error(`Ошибка загрузки MP4 (${contentRes.status})`);
+
+            revokeSceneVideoUrl(scene.id);
+            scene.videoBlob = await contentRes.blob();
+            scene.activeView = 'video';
+            scene.videoStatusText = '';
+            scheduleSave();
+            fetchAnymodelBalance(true);
+
+            addChatMessage('assistant', `🎬 Видео для Сцены ${scene.number} (${vidModel?.name || modelId}, ${resolution}, ${duration}с) готово!`, {
+              sceneNumber: scene.number
+            });
+            break;
+          }
+
+          if (st === 'failed' || st === 'error' || st === 'cancelled') {
+            fetchAnymodelBalance(true);
+            throw new Error(pollData?.error?.message || 'Рендер не удался (токены возвращены)');
+          }
+        }
+      } catch (err) {
+        addChatMessage('assistant', `⚠️ Ошибка видео (Сцена ${scene.number}): ${err.message}`);
+      } finally {
+        scene.isGeneratingVideo = false;
+        scene.videoStatusText = '';
+        renderScenes();
+      }
+    }
+
+    async function executeContinueFromScene(sourceSceneNumber, nextTitle = '', nextVideoPrompt = '') {
+      const sourceScene = studioState.scenes.find(s => s.number === sourceSceneNumber);
+      if (!sourceScene || !sourceScene.videoBlob) {
+        showToast(`У Сцены ${sourceSceneNumber} ещё нет готового видео`, 'warning');
+        return;
+      }
+
+      const tempVideo = document.createElement('video');
+      tempVideo.src = getSceneVideoUrl(sourceScene);
+      tempVideo.muted = true;
+      tempVideo.playsInline = true;
+
+      await new Promise((resolve, reject) => {
+        tempVideo.onloadedmetadata = () => {
+          tempVideo.currentTime = Math.max(0, tempVideo.duration - 0.05);
+        };
+        tempVideo.onseeked = () => resolve();
+        tempVideo.onerror = () => reject(new Error('Не удалось извлечь последний кадр'));
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = tempVideo.videoWidth || 1280;
+      canvas.height = tempVideo.videoHeight || 720;
+      canvas.getContext('2d').drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+      const lastFrameDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+      const nextNum = sourceSceneNumber + 1;
+      const nextScene = getOrCreateSceneByNumber(nextNum, nextTitle || `Продолжение сцены ${sourceSceneNumber}`);
+      nextScene.x = sourceScene.x + CARD_WIDTH + 38;
+      nextScene.y = sourceScene.y;
+      nextScene.aspectRatio = sourceScene.aspectRatio;
+      nextScene.imageDataUrl = lastFrameDataUrl;
+      nextScene.imagePrompt = sourceScene.imagePrompt;
+      if (nextVideoPrompt) nextScene.videoPrompt = nextVideoPrompt;
+      nextScene.activeView = 'image';
+
+      scheduleSave();
+      renderScenes();
+      focusSceneOnCanvas(nextNum);
+
+      if (nextVideoPrompt) {
+        await executeVideoGeneration(nextScene.id);
+      } else {
+        showToast(`Сцена ${nextNum} создана с последним кадром!`, 'success');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. БЕСКОНЕЧНЫЙ 2D-ХОЛСТ (PAN / ZOOM / DRAG / СЕТКА СТРЕЛОК / КАРТОЧКИ)
+     * ============================================================================
+     */
+    const viewport = document.getElementById('canvasViewport');
+    const world = document.getElementById('canvasWorld');
+
+    function applyCameraTransform() {
+      world.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`;
+      viewport.style.backgroundPosition = `${camera.x}px ${camera.y}px`;
+      viewport.style.backgroundSize = `${22 * camera.scale}px ${22 * camera.scale}px`;
+      const btn = document.getElementById('zoomPercentBtn');
+      if (btn) btn.textContent = `${Math.round(camera.scale * 100)}%`;
+    }
+
+    function zoomBy(delta, cx = viewport.clientWidth / 2, cy = viewport.clientHeight / 2) {
+      const prev = camera.scale;
+      const next = Math.min(2, Math.max(0.35, Number((prev + delta).toFixed(2))));
+      if (next === prev) return;
+      const wx = (cx - camera.x) / prev;
+      const wy = (cy - camera.y) / prev;
+      camera.scale = next;
+      camera.x = cx - wx * next;
+      camera.y = cy - wy * next;
+      applyCameraTransform();
+    }
+
+    function resetZoom() {
+      camera.scale = 1;
+      applyCameraTransform();
+    }
+
+    function focusSceneOnCanvas(sceneNumber) {
+      const scene = studioState.scenes.find(s => s.number === sceneNumber);
+      if (!scene) return;
+      const vw = viewport.clientWidth || 300;
+      const vh = viewport.clientHeight || 400;
+      camera.scale = Math.min(1, Math.max(0.65, camera.scale));
+      camera.x = Math.round((vw - CARD_WIDTH * camera.scale) / 2 - scene.x * camera.scale);
+      camera.y = Math.max(36, Math.round((vh - 320 * camera.scale) / 2 - scene.y * camera.scale));
+      applyCameraTransform();
+    }
+
+    function fitAllScenes() {
+      if (studioState.scenes.length === 0) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      studioState.scenes.forEach(s => {
+        const el = document.getElementById(`canvas-card-${s.id}`);
+        const w = el ? el.offsetWidth : CARD_WIDTH;
+        const h = el ? el.offsetHeight : 300;
+        minX = Math.min(minX, s.x);
+        minY = Math.min(minY, s.y);
+        maxX = Math.max(maxX, s.x + w);
+        maxY = Math.max(maxY, s.y + h);
+      });
+      const cw = Math.max(220, maxX - minX);
+      const ch = Math.max(220, maxY - minY);
+      const vw = viewport.clientWidth || 300;
+      const vh = viewport.clientHeight || 400;
+      const pad = 28;
+      camera.scale = Math.min(1, Math.max(0.35, Math.min((vw - pad * 2) / cw, (vh - pad * 2 - 48) / ch)));
+      camera.x = (vw - cw * camera.scale) / 2 - minX * camera.scale;
+      camera.y = Math.max(38, (vh - ch * camera.scale - 28) / 2 - minY * camera.scale);
+      applyCameraTransform();
+    }
+
+    viewport.addEventListener('wheel', (e) => {
+      if (e.target.closest('textarea, input, select')) return;
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoomBy(e.deltaY < 0 ? 0.1 : -0.1, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+    let draggingCard = null;
+    let dragOffset = { x: 0, y: 0 };
+    let pinchDist = 0;
+    let pinchScale = 1;
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, textarea, select, video, summary')) return;
+      const handle = e.target.closest('[data-drag-card]');
+      if (handle) {
+        const id = handle.getAttribute('data-drag-card');
+        const scene = studioState.scenes.find(s => s.id === id);
+        if (!scene) return;
+        draggingCard = scene;
+        dragOffset.x = (e.clientX - camera.x) / camera.scale - scene.x;
+        dragOffset.y = (e.clientY - camera.y) / camera.scale - scene.y;
+        handle.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (!e.target.closest('.studio-card')) {
+        isPanning = true;
+        panStart.x = e.clientX - camera.x;
+        panStart.y = e.clientY - camera.y;
+        viewport.setPointerCapture(e.pointerId);
+      }
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (draggingCard) {
+        draggingCard.x = Math.round((e.clientX - camera.x) / camera.scale - dragOffset.x);
+        draggingCard.y = Math.round((e.clientY - camera.y) / camera.scale - dragOffset.y);
+        const el = document.getElementById(`canvas-card-${draggingCard.id}`);
+        if (el) el.style.transform = `translate(${draggingCard.x}px, ${draggingCard.y}px)`;
+        renderFlowLines();
+        return;
+      }
+      if (isPanning) {
+        camera.x = e.clientX - panStart.x;
+        camera.y = e.clientY - panStart.y;
+        applyCameraTransform();
+      }
+    });
+
+    viewport.addEventListener('pointerup', () => {
+      if (draggingCard) {
+        draggingCard = null;
+        scheduleSave();
+      }
+      isPanning = false;
+    });
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        isPanning = false;
+        draggingCard = null;
+        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        pinchScale = camera.scale;
+      }
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        const rect = viewport.getBoundingClientRect();
+        const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+        const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+        const target = Math.min(2, Math.max(0.35, pinchScale * (dist / pinchDist)));
+        zoomBy(target - camera.scale, mx, my);
+      }
+    }, { passive: false });
+
+    function renderFlowLines() {
+      const group = document.getElementById('flowLinesGroup');
+      if (!group) return;
+      const stroke = settings.darkTheme ? '#6A9A86' : '#3F6E5D';
+      let svg = '';
+      for (let i = 0; i < studioState.scenes.length - 1; i++) {
+        const a = studioState.scenes[i];
+        const b = studioState.scenes[i + 1];
+        const elA = document.getElementById(`canvas-card-${a.id}`);
+        const elB = document.getElementById(`canvas-card-${b.id}`);
+        const w1 = elA ? elA.offsetWidth : CARD_WIDTH;
+        const h1 = elA ? elA.offsetHeight : 250;
+        const h2 = elB ? elB.offsetHeight : 250;
+        const x1 = a.x + w1;
+        const y1 = a.y + Math.min(115, h1 / 2);
+        const x2 = b.x - 6;
+        const y2 = b.y + Math.min(115, h2 / 2);
+        const dx = Math.max(40, Math.abs(x2 - x1) * 0.45);
+        svg += `<path d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}"
+          fill="none" stroke="${stroke}" stroke-width="2" stroke-opacity="0.5"
+          stroke-dasharray="5 5" marker-end="url(#flowArrow)" />`;
+      }
+      group.innerHTML = svg;
+    }
+
+    function addEmptySceneCard() {
+      const maxNum = studioState.scenes.reduce((m, s) => Math.max(m, s.number), 0);
+      const nextNum = maxNum + 1;
+      getOrCreateSceneByNumber(nextNum, `Сцена ${nextNum}`);
+      scheduleSave();
+      renderScenes();
+      focusSceneOnCanvas(nextNum);
+    }
+
+    function deleteSceneCard(sceneId) {
+      revokeSceneVideoUrl(sceneId);
+      studioState.scenes = studioState.scenes.filter(s => s.id !== sceneId);
+      scheduleSave();
+      renderScenes();
+    }
+
+    function switchCardMediaView(sceneId, view) {
+      const scene = studioState.scenes.find(s => s.id === sceneId);
+      if (!scene) return;
+      scene.activeView = view;
+      renderScenes();
+    }
+
+    function uploadCustomScenePhoto(sceneId) {
+      triggerImageUpload((dataUrl) => {
+        const scene = studioState.scenes.find(s => s.id === sceneId);
+        if (!scene) return;
+        scene.imageDataUrl = dataUrl;
+        scene.activeView = 'image';
+        scheduleSave();
+        renderScenes();
+        showToast(`Фото загружено в Сцену ${scene.number}`, 'success', 2000);
+      });
+    }
+
+    function updateScenePromptQuick(sceneId, field, value) {
+      const scene = studioState.scenes.find(s => s.id === sceneId);
+      if (!scene) return;
+      scene[field] = value;
+      scheduleSave();
+    }
+
+    function downloadSceneAsset(sceneId) {
+      const scene = studioState.scenes.find(s => s.id === sceneId);
+      if (!scene) return;
+      const num = String(scene.number).padStart(2, '0');
+      const a = document.createElement('a');
+      if (scene.videoBlob && (scene.activeView === 'video' || !scene.imageDataUrl)) {
+        a.href = getSceneVideoUrl(scene);
+        a.download = `${num}_scene.mp4`;
+      } else if (scene.imageDataUrl) {
+        a.href = scene.imageDataUrl;
+        a.download = `${num}_scene.png`;
+      } else return;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function exportAllScenes() {
+      const ready = studioState.scenes.filter(s => s.videoBlob || s.imageDataUrl);
+      if (ready.length === 0) {
+        showToast('На холсте пока нет готовых кадров или видео', 'warning');
+        return;
+      }
+      showToast(`Скачиваю сцены по порядку (${ready.length} шт.)...`, 'info');
+      for (const s of ready) {
+        const num = String(s.number).padStart(2, '0');
+        const a = document.createElement('a');
+        if (s.videoBlob) {
+          a.href = getSceneVideoUrl(s);
+          a.download = `${num}_scene.mp4`;
+        } else {
+          a.href = s.imageDataUrl;
+          a.download = `${num}_scene.png`;
+        }
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        await new Promise(r => setTimeout(r, 450));
+      }
+    }
+
+    function renderScenes() {
+      const layer = document.getElementById('scenesLayer');
+      if (!layer) return;
+
+      const vidModel = getActiveVideoModel();
+      const vidTokens = calculateVideoCostTokens(vidModel, settings.resolution, settings.duration);
+      const vidPriceCompact = formatTokensEquivalent(vidTokens).compact;
+
+      layer.innerHTML = studioState.scenes.map((scene) => {
+        const videoUrl = getSceneVideoUrl(scene);
+        const showVideo = Boolean(videoUrl) && (scene.activeView === 'video' || !scene.imageDataUrl);
+
+        return `
+          <article id="canvas-card-${scene.id}"
+            style="transform: translate(${scene.x}px, ${scene.y}px); width: ${CARD_WIDTH}px;"
+            class="studio-card absolute top-0 left-0 rounded-3xl overflow-hidden flex flex-col">
+
+            <!-- Верхняя плашка для перетаскивания карточки -->
+            <div data-drag-card="${scene.id}"
+              class="px-3 py-2 border-b flex items-center justify-between gap-1.5 cursor-grab active:cursor-grabbing"
+              style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
+              <div class="flex items-center gap-1.5 min-w-0 pointer-events-none">
+                <span class="text-xs opacity-50" style="color: var(--text-secondary);">⠿</span>
+                <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-bold shrink-0"
+                  style="background-color: var(--accent-sage-soft); color: var(--accent-sage);">
+                  Сцена ${scene.number}
+                </span>
+                ${scene.locationName ? `
+                  <span class="px-1.5 py-0.5 rounded-lg text-[9px] font-semibold shrink-0"
+                    style="background-color: var(--accent-terra-soft); color: var(--accent-terra);"
+                    title="${scene.locationMode === 'structure' ? 'Точная постройка (референс формы)' : 'Атмосфера и стиль локации'}">
+                    ${scene.locationMode === 'structure' ? '🏠' : '🌲'}
+                  </span>
+                ` : ''}
+                <span class="text-[11px] font-semibold truncate" style="color: var(--text-primary);">
+                  ${escapeHtml(scene.title || '')}
+                </span>
+              </div>
+              <button onclick="deleteSceneCard('${scene.id}')" title="Удалить карточку"
+                class="p-0.5 rounded-lg hover:opacity-70 text-xs shrink-0" style="color: var(--text-secondary);">
+                ×
+              </button>
+            </div>
+
+            <!-- Переключатель Кадр / Видео при наличии обоих -->
+            ${scene.imageDataUrl && videoUrl ? `
+              <div class="px-2.5 pt-2 flex items-center gap-1">
+                <button onclick="switchCardMediaView('${scene.id}', 'image')"
+                  class="flex-1 py-1 rounded-xl text-[10px] font-semibold transition"
+                  style="${!showVideo
+                    ? 'background-color: var(--accent-sage-soft); color: var(--accent-sage); border: 1px solid var(--accent-sage-border);'
+                    : 'background-color: var(--bg-subtle); color: var(--text-secondary);'}">
+                  🖼️ Кадр
+                </button>
+                <button onclick="switchCardMediaView('${scene.id}', 'video')"
+                  class="flex-1 py-1 rounded-xl text-[10px] font-semibold transition"
+                  style="${showVideo
+                    ? 'background-color: var(--accent-terra-soft); color: var(--accent-terra); border: 1px solid var(--accent-terra-border);'
+                    : 'background-color: var(--bg-subtle); color: var(--text-secondary);'}">
+                  🎬 Видео
+                </button>
+              </div>
+            ` : ''}
+
+            <!-- Картинка или видеоплеер -->
+            <div class="p-2.5 pb-2">
+              <div class="relative rounded-2xl overflow-hidden border ${getAspectClass(scene.aspectRatio)} flex items-center justify-center"
+                style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
+
+                ${showVideo ? `
+                  <video src="${videoUrl}" controls loop playsinline class="w-full h-full object-contain bg-black/90"></video>
+                ` : scene.imageDataUrl ? `
+                  <img src="${scene.imageDataUrl}" alt="Сцена ${scene.number}" class="w-full h-full object-contain" />
+                ` : `
+                  <div class="p-3 text-center space-y-1.5">
+                    <div class="text-[11px] font-medium" style="color: var(--text-secondary);">Пустой кадр</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">Напиши команду слева в чате или загрузи своё фото</div>
+                  </div>
+                `}
+
+                <!-- Прогресс генерации поверх карточки -->
+                ${scene.isGeneratingImage || scene.isGeneratingVideo ? `
+                  <div class="absolute inset-0 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 p-2 text-center"
+                    style="background-color: rgba(30, 29, 27, 0.65); color: #FAF8F3;">
+                    <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    <span id="vid-progress-${scene.id}" class="text-[11px] font-semibold">
+                      ${scene.isGeneratingVideo ? escapeHtml(scene.videoStatusText || 'Рендер видео...') : 'Рисую кадр...'}
+                    </span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Быстрые кнопки под кадром с указанием цены оживления -->
+            <div class="px-2.5 pb-2 flex flex-wrap items-center gap-1">
+              ${scene.imageDataUrl ? `
+                <button onclick="executeVideoGeneration('${scene.id}')" ${scene.isGeneratingVideo ? 'disabled' : ''}
+                  class="btn-terra-soft flex-1 py-1 px-2 rounded-xl text-[10px] font-semibold transition disabled:opacity-45 truncate">
+                  🎬 Оживить (${vidPriceCompact})
+                </button>
+              ` : ''}
+
+              ${videoUrl ? `
+                <button onclick="executeContinueFromScene(${scene.number})"
+                  class="btn-sage-soft flex-1 py-1 px-2 rounded-xl text-[10px] font-semibold transition">
+                  ⏭️ Продолжить
+                </button>
+              ` : ''}
+
+              ${scene.imageDataUrl ? `
+                <button onclick="executeImageGeneration('${scene.id}')" ${scene.isGeneratingImage ? 'disabled' : ''}
+                  title="Перерисовать кадр" class="btn-subtle py-1 px-2 rounded-xl text-[10px] font-semibold transition disabled:opacity-45">
+                  🔄
+                </button>
+                <button onclick="uploadCustomScenePhoto('${scene.id}')"
+                  title="Заменить своим фото" class="btn-subtle py-1 px-2 rounded-xl text-[10px] font-semibold transition">
+                  📁
+                </button>
+                <button onclick="downloadSceneAsset('${scene.id}')"
+                  title="Скачать" class="btn-subtle py-1 px-2 rounded-xl text-[10px] font-semibold transition">
+                  ⬇️
+                </button>
+              ` : `
+                <button onclick="uploadCustomScenePhoto('${scene.id}')"
+                  class="btn-subtle w-full py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
+                  📁 Своё фото
+                </button>
+              `}
+            </div>
+
+            <!-- Скрываемый спойлер с промптами -->
+            <details class="border-t px-2.5 py-1.5" style="border-color: var(--border-soft); background-color: var(--bg-subtle);">
+              <summary class="text-[10px] font-medium cursor-pointer select-none" style="color: var(--text-muted);">
+                ▸ Промпты
+              </summary>
+              <div class="pt-1.5 pb-1 space-y-1.5">
+                <textarea rows="2" placeholder="Промпт фото (EN)..."
+                  oninput="updateScenePromptQuick('${scene.id}', 'imagePrompt', this.value)"
+                  class="w-full rounded-xl p-1.5 text-[10px] border outline-none resize-none"
+                  style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">${escapeHtml(scene.imagePrompt)}</textarea>
+                <textarea rows="2" placeholder="Промпт видео (EN)..."
+                  oninput="updateScenePromptQuick('${scene.id}', 'videoPrompt', this.value)"
+                  class="w-full rounded-xl p-1.5 text-[10px] border outline-none resize-none"
+                  style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">${escapeHtml(scene.videoPrompt)}</textarea>
+              </div>
+            </details>
+
+          </article>
+        `;
+      }).join('');
+
+      requestAnimationFrame(renderFlowLines);
+    }
+
+    /**
+     * ============================================================================
+     * 9. ВЫДВИЖНАЯ ПАНЕЛЬ: СТИЛИСТИКА (MOODBOARD), ГЕРОИ И ЛОКАЦИИ (2 РЕЖИМА)
+     * ============================================================================
+     */
+    function switchDrawerSection(section) {
+      activeDrawerSection = section;
+      const map = {
+        style: { btn: 'drawerTabStyleBtn', sec: 'drawerSectionStyle' },
+        characters: { btn: 'drawerTabCharsBtn', sec: 'drawerSectionCharacters' },
+        locations: { btn: 'drawerTabLocsBtn', sec: 'drawerSectionLocations' }
+      };
+      Object.entries(map).forEach(([key, ids]) => {
+        const btn = document.getElementById(ids.btn);
+        const sec = document.getElementById(ids.sec);
+        const active = key === section;
+        if (sec) sec.classList.toggle('hidden', !active);
+        if (btn) {
+          btn.style.backgroundColor = active ? 'var(--accent-sage)' : 'var(--bg-card)';
+          btn.style.color = active ? '#FAF8F3' : 'var(--text-secondary)';
+          btn.style.border = active ? '1px solid var(--accent-sage)' : '1px solid var(--border-soft)';
+        }
+      });
+    }
+
+    function openInstructionsDrawer(section = null) {
+      if (section) switchDrawerSection(section);
+      else switchDrawerSection(activeDrawerSection);
+      document.getElementById('instructionsDrawer').classList.remove('-translate-x-full');
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+    }
+
+    function closeInstructionsDrawer() {
+      document.getElementById('instructionsDrawer').classList.add('-translate-x-full');
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    // --- MOODBOARD СТИЛИСТИКИ ---
+    function addStyleMoodboardImage() {
+      if (!Array.isArray(studioState.styleMoodboard)) studioState.styleMoodboard = [];
+      if (studioState.styleMoodboard.length >= 4) {
+        showToast('Можно добавить до 4 образцов стилистики', 'warning');
+        return;
+      }
+      triggerImageUpload((dataUrl) => {
+        studioState.styleMoodboard.push({ id: generateId('mood'), imageDataUrl: dataUrl });
+        updateFixedIndicators();
+        scheduleSave();
+        renderStyleMoodboard();
+        showToast('Образец стиля добавлен в Moodboard', 'success', 2000);
+      });
+    }
+
+    function removeStyleMoodboardImage(id) {
+      studioState.styleMoodboard = (studioState.styleMoodboard || []).filter(item => item.id !== id);
+      updateFixedIndicators();
+      scheduleSave();
+      renderStyleMoodboard();
+    }
+
+    function renderStyleMoodboard() {
+      const grid = document.getElementById('styleMoodboardGrid');
+      if (!grid) return;
+      const items = studioState.styleMoodboard || [];
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <button onclick="addStyleMoodboardImage()"
+            class="col-span-2 soft-input rounded-2xl border-dashed py-5 px-3 text-center space-y-1 hover:opacity-90 transition">
+            <div class="text-xs font-semibold" style="color: var(--accent-sage);">🎨 Загрузить примеры рисовки и света</div>
+            <div class="text-[10px]" style="color: var(--text-secondary);">До 4 картинок для считывания стиля (фон не копируется)</div>
+          </button>
+        `;
+        return;
+      }
+      grid.innerHTML = items.map((item, idx) => `
+        <div class="relative rounded-2xl overflow-hidden border aspect-video flex items-center justify-center"
+          style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
+          <img src="${item.imageDataUrl}" alt="Стиль ${idx + 1}" class="w-full h-full object-cover" />
+          <button onclick="removeStyleMoodboardImage('${item.id}')" title="Удалить образец"
+            class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/60 text-white text-[11px] flex items-center justify-center">
+            ×
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function callGeminiVisionDescribe(imagesDataUrls, instructionPrompt) {
+      if (!settings.geminiKey) {
+        showToast('Добавь бесплатный ключ Google Gemini в «🔑 Ключи API»', 'warning');
+        openSettingsModal();
+        return null;
+      }
+      const parts = [{ text: instructionPrompt }];
+      for (const dataUrl of imagesDataUrls) {
+        const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (match) {
+          parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+        }
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature: 0.4 }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Ошибка Gemini Vision (${res.status})`);
+      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    }
+
+    async function analyzeStyleMoodboardWithGemini() {
+      const items = studioState.styleMoodboard || [];
+      if (items.length === 0) {
+        showToast('Сначала загрузи 1–4 картинки в Moodboard стилистики', 'warning');
+        return;
+      }
+      const btn = document.getElementById('analyzeStyleBtn');
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Считываю свет, рисовку и палитру...</span>';
+
+      try {
+        const result = await callGeminiVisionDescribe(
+          items.map(i => i.imageDataUrl),
+          'Analyze ONLY the visual art style, rendering technique (e.g. 3D Pixar, 2D watercolor, cel-shaded), lighting mood, color palette, lens depth, and textures of these reference images. Do NOT describe specific characters or objects. Return a concise, comma-separated English style prompt (max 350 characters) ready to use as a global animation style guide.'
+        );
+        if (result) {
+          studioState.globalInstructions = result.replace(/^["']|["']$/g, '');
+          document.getElementById('globalInstructionsInput').value = studioState.globalInstructions;
+          updateFixedIndicators();
+          scheduleSave();
+          showToast('Стиль успешно считан и зафиксирован!', 'success', 2500);
+        }
+      } catch (err) {
+        showToast(`Ошибка анализа стиля: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+      }
+    }
+
+    // --- ПЕРСОНАЖИ ---
+    function addCharacter() {
+      const id = generateId('char');
+      studioState.characters.push({
+        id,
+        name: `Герой ${studioState.characters.length + 1}`,
+        description: '',
+        referenceImage: null
+      });
+      if (!Array.isArray(studioState.selectedCharacterIds)) studioState.selectedCharacterIds = [];
+      studioState.selectedCharacterIds.push(id);
+      updateFixedIndicators();
+      scheduleSave();
+      renderCharacters();
+    }
+
+    function deleteCharacter(charId) {
+      studioState.characters = studioState.characters.filter(c => c.id !== charId);
+      studioState.selectedCharacterIds = (studioState.selectedCharacterIds || []).filter(id => id !== charId);
+      updateFixedIndicators();
+      scheduleSave();
+      renderCharacters();
+    }
+
+    function updateCharacterField(charId, field, value) {
+      const c = studioState.characters.find(item => item.id === charId);
+      if (!c) return;
+      c[field] = value;
+      updateFixedIndicators();
+      scheduleSave();
+    }
+
+    function uploadCharacterReference(charId) {
+      triggerImageUpload((dataUrl) => {
+        const c = studioState.characters.find(item => item.id === charId);
+        if (!c) return;
+        c.referenceImage = dataUrl;
+        updateFixedIndicators();
+        scheduleSave();
+        renderCharacters();
+        showToast('Референс персонажа зафиксирован', 'success', 2000);
+      });
+    }
+
+    function removeCharacterReference(charId) {
+      const c = studioState.characters.find(item => item.id === charId);
+      if (!c) return;
+      c.referenceImage = null;
+      updateFixedIndicators();
+      scheduleSave();
+      renderCharacters();
+    }
+
+    async function describeCharacterFromPhoto(charId) {
+      const c = studioState.characters.find(item => item.id === charId);
+      if (!c || !c.referenceImage) return;
+      showToast('Gemini описывает внешность героя...', 'info', 2000);
+      try {
+        const text = await callGeminiVisionDescribe(
+          [c.referenceImage],
+          'Describe ONLY this character\'s consistent visual identity for animation: species/age, face features, eyes, hair/fur color, exact outfit, and distinctive accessories. Ignore background. Return a concise comma-separated English prompt (max 300 characters).'
+        );
+        if (text) {
+          c.description = text.replace(/^["']|["']$/g, '');
+          scheduleSave();
+          renderCharacters();
+          showToast('Описание героя обновлено!', 'success', 2000);
+        }
+      } catch (err) {
+        showToast(`Ошибка описания: ${err.message}`, 'error');
+      }
+    }
+
+    function renderCharacters() {
+      const container = document.getElementById('charactersListContainer');
+      if (!container) return;
+
+      if (studioState.characters.length === 0) {
+        container.innerHTML = `
+          <div class="studio-card rounded-3xl p-4 text-center border-dashed">
+            <p class="text-xs" style="color: var(--text-secondary);">Пока нет персонажей. Нажми «+ Герой».</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = studioState.characters.map((c) => `
+        <div class="studio-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${escapeHtml(c.name)}" placeholder="Имя персонажа"
+              oninput="updateCharacterField('${c.id}', 'name', this.value)"
+              class="soft-input rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold w-full" />
+            <button onclick="deleteCharacter('${c.id}')" class="btn-subtle p-1.5 rounded-xl text-xs shrink-0">✕</button>
+          </div>
+
+          <div class="soft-input rounded-2xl border-dashed p-2.5">
+            ${c.referenceImage ? `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-semibold" style="color: var(--accent-sage);">🔒 Портрет-референс</span>
+                  <div class="flex gap-1">
+                    <button onclick="describeCharacterFromPhoto('${c.id}')" title="Считать внешность по фото"
+                      class="btn-sage-soft px-2 py-0.5 rounded-lg text-[10px] font-semibold">✨ Описать</button>
+                    <button onclick="uploadCharacterReference('${c.id}')" class="btn-subtle px-2 py-0.5 rounded-lg text-[10px] font-semibold">Заменить</button>
+                    <button onclick="removeCharacterReference('${c.id}')" class="btn-subtle px-1.5 py-0.5 rounded-lg text-[10px] font-semibold">✕</button>
+                  </div>
+                </div>
+                <div class="rounded-xl overflow-hidden border aspect-[4/3] max-h-36 mx-auto flex items-center justify-center"
+                  style="background-color: var(--bg-card); border-color: var(--border-soft);">
+                  <img src="${c.referenceImage}" alt="${escapeHtml(c.name)}" class="w-full h-full object-contain" />
+                </div>
+              </div>
+            ` : `
+              <button onclick="uploadCharacterReference('${c.id}')" class="w-full py-3 text-center space-y-0.5">
+                <div class="text-xs font-semibold" style="color: var(--accent-sage);">🦊 Загрузить портрет героя</div>
+                <div class="text-[10px]" style="color: var(--text-secondary);">Передаётся в нейросеть для удержания лица и одежды</div>
+              </button>
+            `}
+          </div>
+
+          <textarea rows="2" placeholder="Описание внешности, глаз, одежды..."
+            oninput="updateCharacterField('${c.id}', 'description', this.value)"
+            class="soft-input w-full rounded-2xl p-2.5 text-xs resize-none leading-relaxed">${escapeHtml(c.description)}</textarea>
+        </div>
+      `).join('');
+    }
+
+    // --- ЛОКАЦИИ И ПОСТРОЙКИ (ДВА РЕЖИМА: АТМОСФЕРА ИЛИ ТОЧНАЯ ПОСТРОЙКА) ---
+    function addLocation() {
+      if (!Array.isArray(studioState.locations)) studioState.locations = [];
+      const id = generateId('loc');
+      studioState.locations.push({
+        id,
+        name: `Локация ${studioState.locations.length + 1}`,
+        mode: 'atmosphere',
+        description: '',
+        referenceImage: null
+      });
+      studioState.selectedLocationId = id;
+      updateFixedIndicators();
+      scheduleSave();
+      renderLocations();
+    }
+
+    function deleteLocation(locId) {
+      studioState.locations = (studioState.locations || []).filter(l => l.id !== locId);
+      if (studioState.selectedLocationId === locId) {
+        studioState.selectedLocationId = studioState.locations[0]?.id || null;
+      }
+      updateFixedIndicators();
+      scheduleSave();
+      renderLocations();
+    }
+
+    function updateLocationField(locId, field, value) {
+      const l = (studioState.locations || []).find(item => item.id === locId);
+      if (!l) return;
+      l[field] = value;
+      updateFixedIndicators();
+      scheduleSave();
+      if (field === 'mode') renderLocations();
+    }
+
+    function uploadLocationReference(locId) {
+      triggerImageUpload((dataUrl) => {
+        const l = (studioState.locations || []).find(item => item.id === locId);
+        if (!l) return;
+        l.referenceImage = dataUrl;
+        updateFixedIndicators();
+        scheduleSave();
+        renderLocations();
+        showToast('Референс локации сохранён', 'success', 2000);
+      });
+    }
+
+    function removeLocationReference(locId) {
+      const l = (studioState.locations || []).find(item => item.id === locId);
+      if (!l) return;
+      l.referenceImage = null;
+      updateFixedIndicators();
+      scheduleSave();
+      renderLocations();
+    }
+
+    async function describeLocationFromPhoto(locId) {
+      const l = (studioState.locations || []).find(item => item.id === locId);
+      if (!l || !l.referenceImage) return;
+      showToast('Gemini анализирует локацию...', 'info', 2000);
+      try {
+        const prompt = l.mode === 'structure'
+          ? 'Describe the exact architectural details, materials, roof shape, windows, colors, and distinctive landmarks of this building/structure so it stays identical across scenes. Ignore characters. Return a concise comma-separated English prompt (max 320 characters).'
+          : 'Describe ONLY the environment style, flora, terrain, lighting, atmosphere, and color palette of this landscape so new scenes can be drawn in the same world from different camera angles. Return a concise comma-separated English prompt (max 320 characters).';
+        const text = await callGeminiVisionDescribe([l.referenceImage], prompt);
+        if (text) {
+          l.description = text.replace(/^["']|["']$/g, '');
+          scheduleSave();
+          renderLocations();
+          showToast('Описание локации заполнено!', 'success', 2000);
+        }
+      } catch (err) {
+        showToast(`Ошибка анализа локации: ${err.message}`, 'error');
+      }
+    }
+
+    function renderLocations() {
+      const container = document.getElementById('locationsListContainer');
+      if (!container) return;
+      const items = studioState.locations || [];
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="studio-card rounded-3xl p-4 text-center border-dashed">
+            <p class="text-xs" style="color: var(--text-secondary);">Пока нет локаций. Нажми «+ Локация».</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map((l) => {
+        const isStructure = l.mode === 'structure';
+        return `
+          <div class="studio-card rounded-3xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <input type="text" value="${escapeHtml(l.name)}" placeholder="Название (Лес, Избушка...)"
+                oninput="updateLocationField('${l.id}', 'name', this.value)"
+                class="soft-input rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold w-full" />
+              <button onclick="deleteLocation('${l.id}')" class="btn-subtle p-1.5 rounded-xl text-xs shrink-0">✕</button>
+            </div>
+
+            <!-- Переключатель режима удержания локации -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border" style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
+              <button onclick="updateLocationField('${l.id}', 'mode', 'atmosphere')"
+                class="py-1.5 px-2 rounded-xl text-[10px] sm:text-[11px] font-semibold transition text-center"
+                style="${!isStructure
+                  ? 'background-color: var(--accent-sage); color: #FAF8F3;'
+                  : 'color: var(--text-secondary);'}">
+                🌲 Атмосфера и стиль
+              </button>
+              <button onclick="updateLocationField('${l.id}', 'mode', 'structure')"
+                class="py-1.5 px-2 rounded-xl text-[10px] sm:text-[11px] font-semibold transition text-center"
+                style="${isStructure
+                  ? 'background-color: var(--accent-terra); color: #FAF8F3;'
+                  : 'color: var(--text-secondary);'}">
+                🏠 Точная постройка
+              </button>
+            </div>
+
+            <p class="text-[10px] leading-snug px-1" style="color: var(--text-secondary);">
+              ${isStructure
+                ? '🏠 <b>Режим постройки:</b> в генерацию отправляются и описание, и сама картинка-референс, чтобы дом, крыша и окна не менялись.'
+                : '🌲 <b>Режим атмосферы:</b> передаётся только описание природы и света — картинка НЕ подкладывается фоном, чтобы каждый кадр был с нового ракурса.'}
+            </p>
+
+            <div class="soft-input rounded-2xl border-dashed p-2.5">
+              ${l.referenceImage ? `
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-semibold" style="color: ${isStructure ? 'var(--accent-terra)' : 'var(--accent-sage)'};">
+                      ${isStructure ? '🏠 Референс формы активен' : '🌲 Образец атмосферы'}
+                    </span>
+                    <div class="flex gap-1">
+                      <button onclick="describeLocationFromPhoto('${l.id}')" title="Считать описание по фото"
+                        class="btn-sage-soft px-2 py-0.5 rounded-lg text-[10px] font-semibold">✨ Описать</button>
+                      <button onclick="uploadLocationReference('${l.id}')" class="btn-subtle px-2 py-0.5 rounded-lg text-[10px] font-semibold">Заменить</button>
+                      <button onclick="removeLocationReference('${l.id}')" class="btn-subtle px-1.5 py-0.5 rounded-lg text-[10px] font-semibold">✕</button>
+                    </div>
+                  </div>
+                  <div class="rounded-xl overflow-hidden border aspect-video max-h-32 mx-auto flex items-center justify-center"
+                    style="background-color: var(--bg-card); border-color: var(--border-soft);">
+                    <img src="${l.referenceImage}" alt="${escapeHtml(l.name)}" class="w-full h-full object-contain" />
+                  </div>
+                </div>
+              ` : `
+                <button onclick="uploadLocationReference('${l.id}')" class="w-full py-2.5 text-center space-y-0.5">
+                  <div class="text-xs font-semibold" style="color: var(--accent-sage);">🖼️ Загрузить фото локации / дома</div>
+                  <div class="text-[10px]" style="color: var(--text-secondary);">Можно сразу считать описание через Gemini</div>
+                </button>
+              `}
+            </div>
+
+            <textarea rows="2" placeholder="Описание окружения, света или архитектуры постройки..."
+              oninput="updateLocationField('${l.id}', 'description', this.value)"
+              class="soft-input w-full rounded-2xl p-2.5 text-xs resize-none leading-relaxed">${escapeHtml(l.description)}</textarea>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeInstructionsDrawer() {
+      document.getElementById('instructionsDrawer').classList.add('-translate-x-full');
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    function addCharacter() {
+      const id = generateId('char');
+      studioState.characters.push({
+        id,
+        name: `Герой ${studioState.characters.length + 1}`,
+        description: '',
+        referenceImage: null
+      });
+      if (!Array.isArray(studioState.selectedCharacterIds)) studioState.selectedCharacterIds = [];
+      studioState.selectedCharacterIds.push(id);
+      updateFixedIndicators();
+      scheduleSave();
+      renderCharacters();
+    }
+
+    function deleteCharacter(charId) {
+      studioState.characters = studioState.characters.filter(c => c.id !== charId);
+      studioState.selectedCharacterIds = (studioState.selectedCharacterIds || []).filter(id => id !== charId);
+      updateFixedIndicators();
+      scheduleSave();
+      renderCharacters();
+    }
+
+    function updateCharacterField(charId, field, value) {
+      const c = studioState.characters.find(item => item.id === charId);
+      if (!c) return;
+      c[field] = value;
+      updateFixedIndicators();
+      scheduleSave();
+    }
+
+    function uploadCharacterReference(charId) {
+      triggerImageUpload((dataUrl) => {
+        const c = studioState.characters.find(item => item.id === charId);
+        if (!c) return;
+        c.referenceImage = dataUrl;
+        updateFixedIndicators();
+        scheduleSave();
+        renderCharacters();
+        showToast('Референс персонажа зафиксирован', 'success', 2000);
+      });
+    }
+
+    function removeCharacterReference(charId) {
+      const c = studioState.characters.find(item => item.id === charId);
+      if (!c) return;
+      c.referenceImage = null;
+      updateFixedIndicators();
+      scheduleSave();
+      renderCharacters();
+    }
+
+    function renderCharacters() {
+      const container = document.getElementById('charactersListContainer');
+      if (!container) return;
+
+      if (studioState.characters.length === 0) {
+        container.innerHTML = `
+          <div class="studio-card rounded-3xl p-4 text-center border-dashed">
+            <p class="text-xs" style="color: var(--text-secondary);">Пока нет персонажей. Нажми «+ Добавить персонажа».</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = studioState.characters.map((c) => `
+        <div class="studio-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${escapeHtml(c.name)}" placeholder="Имя персонажа"
+              oninput="updateCharacterField('${c.id}', 'name', this.value)"
+              class="soft-input rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold w-full" />
+            <button onclick="deleteCharacter('${c.id}')" class="btn-subtle p-1.5 rounded-xl text-xs shrink-0">✕</button>
+          </div>
+
+          <div class="soft-input rounded-2xl border-dashed p-2.5">
+            ${c.referenceImage ? `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold" style="color: var(--accent-sage);">🔒 Референс зафиксирован</span>
+                  <div class="flex gap-1">
+                    <button onclick="uploadCharacterReference('${c.id}')" class="btn-subtle px-2 py-0.5 rounded-lg text-[10px] font-semibold">Заменить</button>
+                    <button onclick="removeCharacterReference('${c.id}')" class="btn-subtle px-2 py-0.5 rounded-lg text-[10px] font-semibold">Убрать</button>
+                  </div>
+                </div>
+                <div class="rounded-xl overflow-hidden border aspect-[4/3] max-h-36 mx-auto flex items-center justify-center"
+                  style="background-color: var(--bg-card); border-color: var(--border-soft);">
+                  <img src="${c.referenceImage}" alt="${escapeHtml(c.name)}" class="w-full h-full object-contain" />
+                </div>
+              </div>
+            ` : `
+              <button onclick="uploadCharacterReference('${c.id}')" class="w-full py-3 text-center space-y-0.5">
+                <div class="text-xs font-semibold" style="color: var(--accent-sage);">🖼️ Загрузить референс героя</div>
+                <div class="text-[10px]" style="color: var(--text-secondary);">Чат-режиссёр будет опираться на этот портрет</div>
+              </button>
+            `}
+          </div>
+
+          <textarea rows="2" placeholder="Описание внешности, глаз, одежды..."
+            oninput="updateCharacterField('${c.id}', 'description', this.value)"
+            class="soft-input w-full rounded-2xl p-2.5 text-xs resize-none leading-relaxed">${escapeHtml(c.description)}</textarea>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 10. НАСТРОЙКИ API И ЗАПУСК ПРИЛОЖЕНИЯ
+     * ============================================================================
+     */
+    function openSettingsModal() {
+      document.getElementById('geminiKeyInput').value = settings.geminiKey;
+      document.getElementById('anymodelKeyInput').value = settings.anymodelKey;
+      document.getElementById('geminiModelSelect').value = settings.geminiModel;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveApiSettings() {
+      settings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      settings.anymodelKey = document.getElementById('anymodelKeyInput').value.trim();
+      settings.geminiModel = document.getElementById('geminiModelSelect').value;
+
+      localStorage.setItem('sb_gemini_key', settings.geminiKey);
+      localStorage.setItem('sb_anymodel_key', settings.anymodelKey);
+      localStorage.setItem('sb_gemini_model', settings.geminiModel);
+
+      closeSettingsModal();
+      if (settings.anymodelKey) {
+        await Promise.all([
+          fetchAnymodelBalance(false),
+          syncCatalogFromAnymodel(true)
+        ]);
+      } else {
+        showToast('Ключ Gemini сохранён', 'success', 2000);
+      }
+    }
+
+    document.getElementById('globalInstructionsInput').addEventListener('input', (e) => {
+      studioState.globalInstructions = e.target.value;
+      updateFixedIndicators();
+      scheduleSave();
+    });
+
+    document.getElementById('negativeInstructionsInput').addEventListener('input', (e) => {
+      studioState.negativeInstructions = e.target.value;
+      scheduleSave();
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme();
+      applySplitLayout();
+
+      const saved = await loadProjectFromDB();
+      if (saved && Array.isArray(saved.scenes)) {
+        studioState = {
+          ...studioState,
+          ...saved
+        };
+        if (!Array.isArray(studioState.selectedCharacterIds)) {
+          studioState.selectedCharacterIds = (studioState.characters || []).map(c => c.id);
+        }
+        if (!Array.isArray(studioState.locations)) {
+          studioState.locations = [];
+        }
+        if (!Array.isArray(studioState.styleMoodboard)) {
+          studioState.styleMoodboard = [];
+        }
+        studioState.scenes.forEach((s, i) => {
+          if (typeof s.number !== 'number') s.number = i + 1;
+          if (typeof s.x !== 'number') s.x = i * (CARD_WIDTH + 38);
+          if (typeof s.y !== 'number') s.y = 0;
+          s.isGeneratingImage = false;
+          s.isGeneratingVideo = false;
+          s.videoStatusText = '';
+        });
+      }
+
+      document.getElementById('globalInstructionsInput').value = studioState.globalInstructions || '';
+      document.getElementById('negativeInstructionsInput').value = studioState.negativeInstructions || '';
+
+      renderStyleMoodboard();
+      renderCharacters();
+      renderLocations();
+      renderScenes();
+      renderChatMessages();
+      updateFixedIndicators();
+      updateModelPillsUI();
+      applyCameraTransform();
+
+      if (settings.anymodelKey) {
+        fetchAnymodelBalance(true);
+        syncCatalogFromAnymodel(false);
+      }
+    });
+  </script>
+</body>
+</html>

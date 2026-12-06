@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark-theme">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Студийный холст раскадровки AnyModel</title>
+  <title>Студия раскадровки AnyModel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /* ==========================================================================
-       МЯГКАЯ ЦВЕТОВАЯ ПАЛИТРА: WARM LINEN (ПО УМОЛЧАНИЮ) И SOFT CHARCOAL
+       МЯГКАЯ ЦВЕТОВАЯ ПАЛИТРА: SOFT CHARCOAL (ПО УМОЛЧАНИЮ) И WARM LINEN
        ========================================================================== */
     :root {
       --bg-canvas: #F3F0E8;
@@ -79,7 +79,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Бесконечный 2D-холст в мягкую точку */
     #canvasViewport {
       background-color: var(--bg-canvas);
       background-image: radial-gradient(var(--dot-canvas) 1.35px, transparent 1.35px);
@@ -198,14 +197,69 @@
 <body class="flex flex-col antialiased">
 
   <!-- ========================================================================
-       1. ЕДИНАЯ ВЕРХНЯЯ ШАПКА (БЕЗ ВКЛАДОК) + СЧЁТЧИК ОСТАТКА В УГЛУ
+       1. ЕДИНАЯ ВЕРХНЯЯ ШАПКА: ПЕРЕКЛЮЧАТЕЛЬ ПРОЕКТОВ + ИНСТРУКЦИИ + БАЛАНС
        ======================================================================== -->
   <header class="panel-surface border-b px-2.5 sm:px-4 py-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30">
-    <!-- Левая группа: Инструкции и референсы + переключатель сплита -->
-    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+    <!-- Левая группа: Переключатель проектов + Инструкции + Сплит -->
+    <div class="flex items-center gap-1.5 min-w-0 relative">
+      <!-- Выпадающий переключатель проектов -->
+      <div class="relative min-w-0">
+        <button id="projectMenuBtn" onclick="toggleProjectMenu(event)"
+          class="btn-subtle px-2.5 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition max-w-[140px] sm:max-w-[200px]">
+          <span class="shrink-0">📁</span>
+          <span id="currentProjectNameLabel" class="truncate">Мой мультфильм</span>
+          <span class="text-[10px] opacity-70 shrink-0">▾</span>
+        </button>
+
+        <!-- Меню проектов -->
+        <div id="projectDropdownMenu"
+          class="hidden absolute left-0 top-full mt-1.5 w-72 sm:w-80 studio-card rounded-3xl p-2.5 z-50 space-y-2 border"
+          style="border-color: var(--border-strong);">
+          <div class="px-2 pt-0.5 flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider font-bold" style="color: var(--text-secondary);">Мои проекты (IndexedDB)</span>
+            <span id="projectsCountBadge" class="text-[10px] font-semibold" style="color: var(--accent-sage);">1</span>
+          </div>
+
+          <div id="projectsListContainer" class="max-h-44 overflow-y-auto custom-scroll space-y-1"></div>
+
+          <div class="border-t pt-2 grid grid-cols-1 gap-1" style="border-color: var(--border-soft);">
+            <button onclick="createNewCleanProject()"
+              class="btn-sage-soft w-full px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-left flex items-center gap-2 active:scale-[0.99] transition">
+              <span>+</span><span>Новый чистый проект</span>
+            </button>
+            <button onclick="duplicateCurrentProject()"
+              class="btn-subtle w-full px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-left flex items-center gap-2 active:scale-[0.99] transition">
+              <span>📋</span><span>Дублировать текущий (без сцен)</span>
+            </button>
+            <button onclick="openRenameProjectModal()"
+              class="btn-subtle w-full px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-left flex items-center gap-2 active:scale-[0.99] transition">
+              <span>✏️</span><span>Переименовать проект</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-1 pt-0.5">
+              <button onclick="exportProjectToJson()"
+                class="btn-subtle px-2 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold text-center flex items-center justify-center gap-1 active:scale-95 transition">
+                <span>💾</span><span>В файл (.json)</span>
+              </button>
+              <button onclick="triggerImportProjectJson()"
+                class="btn-subtle px-2 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-semibold text-center flex items-center justify-center gap-1 active:scale-95 transition">
+                <span>📂</span><span>Из файла</span>
+              </button>
+            </div>
+
+            <button onclick="openDeleteProjectModal()"
+              class="w-full px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-left flex items-center gap-2 hover:opacity-80 transition"
+              style="color: var(--accent-terra);">
+              <span>🗑️</span><span>Удалить текущий проект</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопка Инструкции и Референсы -->
       <button onclick="openInstructionsDrawer()"
-        class="btn-sage-soft px-2.5 sm:px-3 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
-        <span>📌 Инструкции и Референсы</span>
+        class="btn-sage-soft px-2.5 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1 active:scale-95 transition shrink-0">
+        <span>📌 Инструкции</span>
         <span id="fixedCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
           style="background-color: var(--bg-card); color: var(--accent-sage); border: 1px solid var(--accent-sage-border);">
           🔒 2
@@ -219,7 +273,7 @@
       </button>
     </div>
 
-    <!-- Правая группа: Скачать все, Тема, Ключи API, Счётчик остатка баланса в углу -->
+    <!-- Правая группа: Скачать все, Тема, Ключи API, Счётчик остатка баланса -->
     <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
       <button onclick="exportAllScenes()" title="Скачать все готовые сцены по порядку (01_scene...)"
         class="btn-subtle px-2 sm:px-2.5 py-1.5 rounded-2xl text-[11px] sm:text-xs font-semibold flex items-center gap-1 active:scale-95 transition">
@@ -227,9 +281,9 @@
         <span class="hidden md:inline">Скачать все</span>
       </button>
 
-      <button onclick="toggleTheme()" title="Переключить мягкую тему (Warm Linen / Soft Charcoal)"
+      <button onclick="toggleTheme()" title="Переключить мягкую тему (Soft Charcoal / Warm Linen)"
         class="btn-subtle w-7 h-7 sm:w-8 sm:h-8 rounded-2xl flex items-center justify-center text-xs active:scale-90 transition">
-        <span id="themeIcon">🌙</span>
+        <span id="themeIcon">☀️</span>
       </button>
 
       <button onclick="openSettingsModal()"
@@ -285,7 +339,7 @@
           </button>
         </div>
 
-        <!-- Плашка активных правил и кликабельных чипсов персонажей -->
+        <!-- Плашка активных правил и кликабельных чипсов персонажей и локаций -->
         <div class="rounded-xl px-2 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar border"
           style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
           <button onclick="openInstructionsDrawer()" title="Открыть инструкции и референсы"
@@ -297,17 +351,21 @@
 
         <!-- Быстрые команды -->
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          <button onclick="fillChatPrompt('Нарисуй сцену 1: лисёнок сидит на лесной поляне утром и удивлённо смотрит на светящуюся бабочку')"
+          <button onclick="fillChatPrompt('Напиши промпты движения для всех сцен на холсте по сценарию')"
+            class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
+            📖 Промпты по сюжету
+          </button>
+          <button onclick="fillChatPrompt('Нарисуй сцену 1 по сюжету и инструкциям')"
             class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
             🎨 Нарисовать сцену 1
           </button>
-          <button onclick="fillChatPrompt('Оживи сцену 1, пусть бабочка плавно машет крыльями и взлетает, а лисёнок провожает её взглядом')"
+          <button onclick="fillChatPrompt('Оживи сцену 1, плавное естественное движение героев и камеры')"
             class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
             🎬 Оживить сцену 1
           </button>
-          <button onclick="fillChatPrompt('Сделай продолжение сцены 1: лисёнок встаёт и осторожно идёт следом за бабочкой')"
+          <button onclick="fillChatPrompt('Сделай продолжение сцены 1 в следующую сцену')"
             class="btn-subtle px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium whitespace-nowrap active:scale-95 transition">
-            ⏭️ Продолжить сцену
+            ⏭️ Продолжить
           </button>
         </div>
 
@@ -368,7 +426,7 @@
         <svg id="flowLinesLayer" class="absolute top-0 left-0 pointer-events-none overflow-visible" width="1" height="1">
           <defs>
             <marker id="flowArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3F6E5D" opacity="0.7" />
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6A9A86" opacity="0.7" />
             </marker>
           </defs>
           <g id="flowLinesGroup"></g>
@@ -377,21 +435,26 @@
         <div id="scenesLayer" class="relative"></div>
       </div>
 
-      <!-- Плавающая панель масштаба холста внизу -->
-      <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 panel-surface border rounded-2xl px-2 py-1 flex items-center gap-1 shadow-md max-w-[95%]">
-        <button onclick="zoomBy(-0.15)" title="Отдалить" class="btn-subtle w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center active:scale-90 transition">−</button>
-        <button onclick="resetZoom()" id="zoomPercentBtn" title="Сбросить масштаб 100%" class="btn-subtle px-1.5 h-7 rounded-xl text-[11px] font-semibold tabular-nums min-w-[42px] transition">100%</button>
-        <button onclick="zoomBy(0.15)" title="Приблизить" class="btn-subtle w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center active:scale-90 transition">+</button>
+      <!-- Плавающая панель масштаба и загрузки кадров пачкой внизу -->
+      <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 panel-surface border rounded-2xl px-2 py-1 flex items-center gap-1 shadow-md max-w-[96%] overflow-x-auto no-scrollbar">
+        <button onclick="zoomBy(-0.15)" title="Отдалить" class="btn-subtle w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center active:scale-90 transition shrink-0">−</button>
+        <button onclick="resetZoom()" id="zoomPercentBtn" title="Сбросить масштаб 100%" class="btn-subtle px-1.5 h-7 rounded-xl text-[11px] font-semibold tabular-nums min-w-[40px] transition shrink-0">100%</button>
+        <button onclick="zoomBy(0.15)" title="Приблизить" class="btn-subtle w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center active:scale-90 transition shrink-0">+</button>
 
-        <div class="w-px h-4 mx-0.5" style="background-color: var(--border-soft);"></div>
+        <div class="w-px h-4 mx-0.5 shrink-0" style="background-color: var(--border-soft);"></div>
 
-        <button onclick="fitAllScenes()" class="btn-subtle px-2 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+        <button onclick="fitAllScenes()" class="btn-subtle px-2 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition shrink-0">
           Уместить всё
         </button>
 
         <button onclick="addEmptySceneCard()" title="Добавить пустую карточку сцены"
-          class="btn-sage-soft px-2 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+          class="btn-sage-soft px-2 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition shrink-0">
           + Сцена
+        </button>
+
+        <button onclick="triggerBatchFramesUpload()" title="Выбрать сразу несколько стартовых кадров из галереи"
+          class="btn-terra-soft px-2.5 h-7 rounded-xl text-[11px] font-semibold whitespace-nowrap transition shrink-0 flex items-center gap-1">
+          <span>📂 Кадры пачкой</span>
         </button>
       </div>
     </main>
@@ -401,10 +464,9 @@
   <!-- ========================================================================
        МОДАЛЬНОЕ ОКНО: ЖИВОЙ КАТАЛОГ МОДЕЛЕЙ ANYMODEL И КАЛЬКУЛЯТОР ЦЕНЫ
        ======================================================================== -->
-  <div id="modelPickerModal" class="hidden fixed inset-0 bg-black/35 backdrop-blur-[2px] z-50 flex items-center justify-center p-3 sm:p-4">
+  <div id="modelPickerModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="studio-card rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
 
-      <!-- Шапка окна выбора модели -->
       <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-soft);">
         <div class="flex items-center gap-2 min-w-0">
           <h2 id="modelPickerTitle" class="text-sm sm:text-base font-bold truncate" style="color: var(--text-primary);">Выбор модели</h2>
@@ -421,7 +483,6 @@
         </button>
       </div>
 
-      <!-- Поиск и фильтры -->
       <div class="px-4 py-2.5 border-b space-y-2 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
         <input id="modelSearchInput" type="text" placeholder="Поиск модели по названию или ID (например: flux, grok, seedance, kling)..."
           oninput="renderModelPickerList()"
@@ -430,10 +491,8 @@
         <div id="modelFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- Список моделей с живым расчётом цены -->
       <div id="modelPickerList" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4 space-y-2"></div>
 
-      <!-- Нижняя панель параметров выбранной модели (формат/качество или разрешение/секунды + точная цена) -->
       <div class="px-4 py-3 border-t space-y-2.5 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
         <div id="modelPickerParamsArea" class="space-y-2"></div>
 
@@ -451,16 +510,16 @@
   </div>
 
   <!-- ========================================================================
-       ВЫДВИЖНАЯ ПАНЕЛЬ (DRAWER): ИНСТРУКЦИИ ПРОЕКТА И РЕФЕРЕНСЫ ПЕРСОНАЖЕЙ
+       ВЫДВИЖНАЯ ПАНЕЛЬ (DRAWER): СЮЖЕТ, СТИЛИСТИКА, ГЕРОИ И ЛОКАЦИИ
        ======================================================================== -->
-  <div id="drawerBackdrop" onclick="closeInstructionsDrawer()" class="hidden fixed inset-0 bg-black/25 backdrop-blur-[1px] z-40 transition-opacity"></div>
+  <div id="drawerBackdrop" onclick="closeInstructionsDrawer()" class="hidden fixed inset-0 bg-black/30 backdrop-blur-[1px] z-40 transition-opacity"></div>
 
   <aside id="instructionsDrawer"
     class="fixed top-0 left-0 bottom-0 w-full sm:w-[460px] max-w-full panel-surface border-r z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
 
     <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-soft);">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="text-sm sm:text-base font-bold truncate" style="color: var(--text-primary);">Инструкции и Референсы</span>
+        <span class="text-sm sm:text-base font-bold truncate" style="color: var(--text-primary);">Инструкции проекта</span>
         <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold shrink-0"
           style="background-color: var(--accent-sage-soft); color: var(--accent-sage); border: 1px solid var(--accent-sage-border);">
           🔒 Зафиксировано
@@ -473,9 +532,13 @@
       </button>
     </div>
 
-    <!-- Внутренние переключатели разделов панели -->
-    <div class="px-4 py-2 border-b flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar"
+    <!-- 4 вкладки панели инструкций -->
+    <div class="px-3 py-2 border-b flex items-center gap-1 shrink-0 overflow-x-auto no-scrollbar"
       style="border-color: var(--border-soft); background-color: var(--bg-subtle);">
+      <button id="drawerTabStoryBtn" onclick="switchDrawerSection('story')"
+        class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
+        📖 Сюжет
+      </button>
       <button id="drawerTabStyleBtn" onclick="switchDrawerSection('style')"
         class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
         🎨 Стилистика
@@ -486,18 +549,44 @@
       </button>
       <button id="drawerTabLocsBtn" onclick="switchDrawerSection('locations')"
         class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition">
-        🌲🏠 Локации и постройки
+        🌲🏠 Локации
       </button>
     </div>
 
     <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
 
-      <!-- РАЗДЕЛ 1: ОБЩАЯ СТИЛИСТИКА И MOODBOARD -->
-      <section id="drawerSectionStyle" class="space-y-3 pb-8">
+      <!-- РАЗДЕЛ 1: СЮЖЕТ / СЦЕНАРИЙ -->
+      <section id="drawerSectionStory" class="space-y-3 pb-8">
+        <div class="studio-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs sm:text-sm font-bold" style="color: var(--text-primary);">Сюжет / Сценарий мультфильма</h2>
+              <p class="text-[10px] mt-0.5 leading-snug" style="color: var(--text-secondary);">
+                Gemini учитывает весь сюжет для связности сцен и настроения, но разбивает действия по 5-секундным роликам.
+              </p>
+            </div>
+          </div>
+
+          <textarea id="storyScriptInput" rows="11"
+            placeholder="Вставь сюда текст сказки, сценарий или пошаговый план сцен...&#10;&#10;Например:&#10;1. Утро на лесной поляне. Лисёнок Рыжик просыпается у старой сосны и замечает светящуюся бабочку.&#10;2. Лисёнок осторожно тянет лапку к бабочке, но та вспархивает и летит к ручью.&#10;3. Рыжик бежит следом по тропинке через цветущий луг..."
+            class="soft-input w-full rounded-2xl p-3 text-xs sm:text-sm resize-y leading-relaxed"></textarea>
+
+          <button id="splitStoryBtn" onclick="splitStoryIntoScenesWithGemini()"
+            class="btn-sage w-full py-2.5 px-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
+            <span>✨ Разбить сюжет на сцены (Gemini)</span>
+          </button>
+          <p class="text-[10px] text-center" style="color: var(--text-muted);">
+            Создаст карточки на холсте с готовыми промптами кадра и движения без траты баланса AnyModel.
+          </p>
+        </div>
+      </section>
+
+      <!-- РАЗДЕЛ 2: ОБЩАЯ СТИЛИСТИКА И MOODBOARD -->
+      <section id="drawerSectionStyle" class="hidden space-y-3 pb-8">
         <div class="studio-card rounded-3xl p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-xs sm:text-sm font-bold" style="color: var(--text-primary);">Глобальный стиль проекта</h2>
-            <span class="text-[10px] font-medium" style="color: var(--accent-sage);">IndexedDB</span>
+            <span class="text-[10px] font-medium" style="color: var(--accent-sage);">Автосохранение</span>
           </div>
           <textarea id="globalInstructionsInput" rows="3"
             placeholder="Например: 3D Pixar & Disney animation style, warm fairy-tale lighting, rich tactile textures"
@@ -511,7 +600,6 @@
           </div>
         </div>
 
-        <!-- Референсы общей стилистики (Moodboard) -->
         <div class="studio-card rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -534,7 +622,7 @@
         </div>
       </section>
 
-      <!-- РАЗДЕЛ 2: ПЕРСОНАЖИ -->
+      <!-- РАЗДЕЛ 3: ПЕРСОНАЖИ -->
       <section id="drawerSectionCharacters" class="hidden space-y-3 pb-8">
         <div class="flex items-center justify-between">
           <div>
@@ -549,7 +637,7 @@
         <div id="charactersListContainer" class="space-y-3"></div>
       </section>
 
-      <!-- РАЗДЕЛ 3: ЛОКАЦИИ И ПОСТРОЙКИ -->
+      <!-- РАЗДЕЛ 4: ЛОКАЦИИ И ПОСТРОЙКИ -->
       <section id="drawerSectionLocations" class="hidden space-y-3 pb-8">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -568,9 +656,22 @@
   </aside>
 
   <!-- ========================================================================
+       МОДАЛЬНОЕ ОКНО: ПЕРЕИМЕНОВАНИЕ / УДАЛЕНИЕ ПРОЕКТА (БЕЗ PROMPT/CONFIRM)
+       ======================================================================== -->
+  <div id="projectActionModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+    <div class="studio-card rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="projectActionTitle" class="text-sm sm:text-base font-bold" style="color: var(--text-primary);">Проект</h3>
+        <button onclick="closeProjectActionModal()" class="btn-subtle p-1.5 rounded-xl text-xs">✕</button>
+      </div>
+      <div id="projectActionBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ КЛЮЧЕЙ API
        ======================================================================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 bg-black/35 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
     <div class="studio-card rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto custom-scroll p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold" style="color: var(--text-primary);">Ключи API</h2>
@@ -632,26 +733,32 @@
   <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ -->
   <div id="toastContainer" class="fixed top-14 right-4 z-50 flex flex-col gap-2 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
 
-  <!-- СКРЫТЫЙ INPUT ДЛЯ ЗАГРУЗКИ ФАЙЛОВ -->
+  <!-- СКРЫТЫЕ INPUT ДЛЯ ЗАГРУЗКИ ФАЙЛОВ -->
   <input type="file" id="hiddenFileInput" accept="image/*" class="hidden" />
+  <input type="file" id="batchFramesInput" accept="image/*" multiple class="hidden" />
+  <input type="file" id="importProjectJsonInput" accept="application/json,.json" class="hidden" />
 
   <script>
     /**
      * ============================================================================
-     * 1. INDEXEDDB — ХРАНЕНИЕ ИНСТРУКЦИЙ, РЕФЕРЕНСОВ, ЧАТА И СЦЕН
+     * 1. INDEXEDDB — МУЛЬТИПРОЕКТНОЕ ХРАНИЛИЩЕ С ПОЛНОЙ ИЗОЛЯЦИЕЙ
      * ============================================================================
      */
-    const DB_NAME = 'anymodel_studio_canvas_v2';
+    const DB_NAME = 'anymodel_studio_multiproject_v3';
     const DB_VERSION = 1;
-    const STORE_NAME = 'project_store';
+    const PROJECTS_STORE = 'projects';
+    const META_STORE = 'meta';
 
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
+          if (!db.objectStoreNames.contains(PROJECTS_STORE)) {
+            db.createObjectStore(PROJECTS_STORE, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(META_STORE)) {
+            db.createObjectStore(META_STORE);
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -659,38 +766,124 @@
       });
     }
 
-    async function saveProjectToDB(data) {
+    async function dbPutProject(projectObj) {
       try {
         const db = await openDB();
         return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put(data, 'active_project');
+          const tx = db.transaction(PROJECTS_STORE, 'readwrite');
+          tx.objectStore(PROJECTS_STORE).put(projectObj);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
       } catch (err) {
-        console.error('IndexedDB save error:', err);
+        console.error('IndexedDB put project error:', err);
       }
     }
 
-    async function loadProjectFromDB() {
+    async function dbGetProject(projectId) {
       try {
         const db = await openDB();
         return new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get('active_project');
+          const tx = db.transaction(PROJECTS_STORE, 'readonly');
+          const req = tx.objectStore(PROJECTS_STORE).get(projectId);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => reject(req.error);
         });
       } catch (err) {
-        console.error('IndexedDB load error:', err);
+        console.error('IndexedDB get project error:', err);
+        return null;
+      }
+    }
+
+    async function dbDeleteProject(projectId) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(PROJECTS_STORE, 'readwrite');
+          tx.objectStore(PROJECTS_STORE).delete(projectId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.error('IndexedDB delete project error:', err);
+      }
+    }
+
+    async function dbGetAllProjectsMeta() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(PROJECTS_STORE, 'readonly');
+          const req = tx.objectStore(PROJECTS_STORE).getAll();
+          req.onsuccess = () => {
+            const all = req.result || [];
+            resolve(all.map(p => ({
+              id: p.id,
+              name: p.name || 'Без названия',
+              updatedAt: p.updatedAt || Date.now(),
+              scenesCount: Array.isArray(p.scenes) ? p.scenes.length : 0
+            })).sort((a, b) => b.updatedAt - a.updatedAt));
+          };
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        return [];
+      }
+    }
+
+    async function dbGetMeta(key) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function dbSetMeta(key, val) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(META_STORE, 'readwrite');
+          tx.objectStore(META_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.error('Meta save error:', err);
+      }
+    }
+
+    // Одноразовая миграция из старой базы v2, если пользователь уже сохранял там данные
+    async function migrateFromLegacyDBIfNeeded() {
+      try {
+        const dbs = window.indexedDB.databases ? await window.indexedDB.databases() : [];
+        if (!dbs.some(d => d.name === 'anymodel_studio_canvas_v2')) return null;
+        return await new Promise((resolve) => {
+          const req = indexedDB.open('anymodel_studio_canvas_v2', 1);
+          req.onsuccess = () => {
+            const oldDb = req.result;
+            if (!oldDb.objectStoreNames.contains('project_store')) return resolve(null);
+            const tx = oldDb.transaction('project_store', 'readonly');
+            const getReq = tx.objectStore('project_store').get('active_project');
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch {
         return null;
       }
     }
 
     /**
      * ============================================================================
-     * 2. СТАРТОВЫЙ КАТАЛОГ МОДЕЛЕЙ ANYMODEL И КАЛЬКУЛЯТОР ЦЕН
+     * 2. КАТАЛОГ МОДЕЛЕЙ ANYMODEL И КАЛЬКУЛЯТОР ЦЕН
      * ============================================================================
      */
     const TOKENS_PER_USD = 20000000;
@@ -791,6 +984,7 @@
       infoLoaded: new Set()
     };
 
+    // Глобальные настройки (общие для всех проектов)
     let settings = {
       geminiKey: localStorage.getItem('sb_gemini_key') || '',
       anymodelKey: localStorage.getItem('sb_anymodel_key') || '',
@@ -802,7 +996,7 @@
         }
         return saved;
       })(),
-      darkTheme: localStorage.getItem('sb_soft_dark') === 'true',
+      darkTheme: localStorage.getItem('sb_soft_dark') !== 'false',
 
       imageModel: localStorage.getItem('sb_def_img_model') || 'am/flux.2-klein-4b',
       aspectRatio: localStorage.getItem('sb_def_aspect') || '16:9',
@@ -823,69 +1017,397 @@
     let attachedChatImage = null;
     let isAgentThinking = false;
     let pickerState = { kind: 'image', filter: 'all' };
-    let activeDrawerSection = 'style';
+    let activeDrawerSection = 'story';
+    let projectsMetaList = [];
 
-    let studioState = {
-      globalInstructions: '3D Pixar & Disney animation style, warm fairy-tale lighting, rich tactile textures, consistent character proportions',
-      negativeInstructions: 'no modern objects, no text, no subtitles, no watermarks',
-      styleMoodboard: [],
-      selectedCharacterIds: ['char_1'],
-      selectedLocationId: 'loc_1',
-      characters: [
-        {
-          id: 'char_1',
-          name: 'Лисёнок Рыжик',
-          description: 'Cute small red fox cub with warm emerald eyes, wearing a tiny knitted sage-green scarf, fluffy tail',
-          referenceImage: null
-        }
-      ],
-      locations: [
-        {
-          id: 'loc_1',
-          name: 'Волшебный лес',
-          mode: 'atmosphere', // 'atmosphere' (только стиль/описание) | 'structure' (точная постройка + картинка-референс)
-          description: 'Sunlit mossy forest glade, tall ancient pine trees, soft golden sunbeams filtering through leaves, glowing wildflowers',
-          referenceImage: null
-        },
-        {
-          id: 'loc_2',
-          name: 'Уютная лесная избушка',
-          mode: 'structure',
-          description: 'Cozy wooden forest cottage with curved shingle roof, round stone chimney, warm glowing windowpanes, carved wooden porch',
-          referenceImage: null
-        }
-      ],
-      scenes: [
-        {
-          id: 'scene_1',
-          number: 1,
-          title: 'Утро на поляне',
-          x: 0,
-          y: 0,
-          aspectRatio: '16:9',
-          locationName: 'Волшебный лес',
-          locationMode: 'atmosphere',
-          imagePrompt: '',
-          videoPrompt: '',
-          imageDataUrl: null,
-          videoBlob: null,
-          activeView: 'image',
-          isGeneratingImage: false,
-          isGeneratingVideo: false,
-          videoStatusText: ''
-        }
-      ],
-      messages: [
-        {
-          id: 'msg_welcome',
-          role: 'assistant',
-          text: 'Привет! В разделе «📌 Инструкции и Референсы» теперь можно загрузить образцы стиля (Moodboard), портреты героев и локации в двух режимах:\n• 🌲 Атмосфера (держит только стиль леса без копирования одного фона)\n• 🏠 Постройка (жёстко держит форму дома по картинке-референсу).\n\nНапиши, какую сцену нарисовать или оживить!',
-          previewImage: null,
-          sceneNumber: null
-        }
-      ]
-    };
+    function createDefaultProjectTemplate(name = 'Мой мультфильм', withStarterDemo = true) {
+      const id = generateId('proj');
+      return {
+        id,
+        name,
+        updatedAt: Date.now(),
+        storyScript: withStarterDemo
+          ? '1. Утро на лесной поляне. Лисёнок Рыжик просыпается и замечает светящуюся бабочку.\n2. Лисёнок осторожно тянется лапкой к бабочке, та вспархивает и летит в сторону лесной избушки.'
+          : '',
+        globalInstructions: '3D Pixar & Disney animation style, warm fairy-tale lighting, rich tactile textures, consistent character proportions',
+        negativeInstructions: 'no modern objects, no text, no subtitles, no watermarks',
+        styleMoodboard: [],
+        selectedCharacterIds: withStarterDemo ? ['char_1'] : [],
+        selectedLocationId: withStarterDemo ? 'loc_1' : null,
+        characters: withStarterDemo ? [
+          {
+            id: 'char_1',
+            name: 'Лисёнок Рыжик',
+            description: 'Cute small red fox cub with warm emerald eyes, wearing a tiny knitted sage-green scarf, fluffy tail',
+            referenceImage: null
+          }
+        ] : [],
+        locations: withStarterDemo ? [
+          {
+            id: 'loc_1',
+            name: 'Волшебный лес',
+            mode: 'atmosphere',
+            description: 'Sunlit mossy forest glade, tall ancient pine trees, soft golden sunbeams filtering through leaves, glowing wildflowers',
+            referenceImage: null
+          },
+          {
+            id: 'loc_2',
+            name: 'Уютная лесная избушка',
+            mode: 'structure',
+            description: 'Cozy wooden forest cottage with curved shingle roof, round stone chimney, warm glowing windowpanes, carved wooden porch',
+            referenceImage: null
+          }
+        ] : [],
+        scenes: [
+          {
+            id: generateId('scene'),
+            number: 1,
+            title: withStarterDemo ? 'Утро на поляне' : 'Сцена 1',
+            x: 0,
+            y: 0,
+            aspectRatio: settings.aspectRatio || '16:9',
+            locationName: withStarterDemo ? 'Волшебный лес' : '',
+            locationMode: 'atmosphere',
+            imagePrompt: '',
+            videoPrompt: '',
+            imageDataUrl: null,
+            videoBlob: null,
+            activeView: 'image',
+            isGeneratingImage: false,
+            isGeneratingVideo: false,
+            videoStatusText: ''
+          }
+        ],
+        messages: [
+          {
+            id: generateId('msg'),
+            role: 'assistant',
+            text: `Проект «${name}» открыт! Заполни сюжет и референсы в «📌 Инструкции» или загрузи стартовые кадры кнопкой «📂 Кадры пачкой» внизу холста.`,
+            previewImage: null,
+            sceneNumber: null
+          }
+        ]
+      };
+    }
 
+    let studioState = createDefaultProjectTemplate('Мой мультфильм', true);
+
+    /**
+     * ============================================================================
+     * 3. УПРАВЛЕНИЕ ПРОЕКТАМИ (ПЕРЕКЛЮЧЕНИЕ, ДУБЛИРОВАНИЕ, ЭКСПОРТ/ИМПОРТ JSON)
+     * ============================================================================
+     */
+    function toggleProjectMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('projectDropdownMenu');
+      menu.classList.toggle('hidden');
+      if (!menu.classList.contains('hidden')) {
+        renderProjectsDropdownList();
+      }
+    }
+
+    function closeProjectMenu() {
+      const menu = document.getElementById('projectDropdownMenu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#projectDropdownMenu') && !e.target.closest('#projectMenuBtn')) {
+        closeProjectMenu();
+      }
+    });
+
+    function renderProjectsDropdownList() {
+      const container = document.getElementById('projectsListContainer');
+      const countBadge = document.getElementById('projectsCountBadge');
+      if (!container) return;
+      if (countBadge) countBadge.textContent = String(projectsMetaList.length);
+
+      container.innerHTML = projectsMetaList.map(p => {
+        const isCurrent = p.id === studioState.id;
+        return `
+          <button onclick="switchToProject('${p.id}')"
+            class="w-full px-2.5 py-2 rounded-2xl text-left flex items-center justify-between gap-2 transition"
+            style="${isCurrent
+              ? 'background-color: var(--accent-sage-soft); border: 1px solid var(--accent-sage); color: var(--text-primary);'
+              : 'background-color: var(--bg-subtle); border: 1px solid transparent; color: var(--text-secondary);'}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate" style="color: ${isCurrent ? 'var(--accent-sage)' : 'var(--text-primary)'};">
+                ${isCurrent ? '● ' : ''}${escapeHtml(p.name)}
+              </div>
+              <div class="text-[10px]" style="color: var(--text-muted);">Сцен: ${p.scenesCount}</div>
+            </div>
+            ${isCurrent ? '<span class="text-[10px] font-bold shrink-0" style="color: var(--accent-sage);">Активен</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function hydrateProjectIntoUI(projectData) {
+      // Очищаем старые objectURL видео предыдущего проекта
+      for (const url of videoUrlCache.values()) {
+        URL.revokeObjectURL(url);
+      }
+      videoUrlCache.clear();
+
+      studioState = {
+        ...createDefaultProjectTemplate(projectData.name || 'Проект', false),
+        ...projectData
+      };
+
+      if (!Array.isArray(studioState.selectedCharacterIds)) {
+        studioState.selectedCharacterIds = (studioState.characters || []).map(c => c.id);
+      }
+      if (!Array.isArray(studioState.locations)) studioState.locations = [];
+      if (!Array.isArray(studioState.styleMoodboard)) studioState.styleMoodboard = [];
+      if (!Array.isArray(studioState.scenes)) studioState.scenes = [];
+      if (!Array.isArray(studioState.messages)) studioState.messages = [];
+
+      studioState.scenes.forEach((s, i) => {
+        if (typeof s.number !== 'number') s.number = i + 1;
+        if (typeof s.x !== 'number') s.x = (i % 4) * (CARD_WIDTH + 38);
+        if (typeof s.y !== 'number') s.y = Math.floor(i / 4) * 340;
+        s.isGeneratingImage = false;
+        s.isGeneratingVideo = false;
+        s.videoStatusText = '';
+      });
+
+      document.getElementById('currentProjectNameLabel').textContent = studioState.name;
+      document.getElementById('storyScriptInput').value = studioState.storyScript || '';
+      document.getElementById('globalInstructionsInput').value = studioState.globalInstructions || '';
+      document.getElementById('negativeInstructionsInput').value = studioState.negativeInstructions || '';
+
+      renderStyleMoodboard();
+      renderCharacters();
+      renderLocations();
+      renderScenes();
+      renderChatMessages();
+      updateFixedIndicators();
+      requestAnimationFrame(() => fitAllScenes());
+    }
+
+    async function switchToProject(projectId) {
+      closeProjectMenu();
+      if (projectId === studioState.id) return;
+
+      // Сначала сохраняем текущий проект
+      await persistCurrentProjectNow();
+
+      const target = await dbGetProject(projectId);
+      if (!target) {
+        showToast('Не удалось загрузить проект из базы', 'error');
+        return;
+      }
+
+      await dbSetMeta('active_project_id', projectId);
+      hydrateProjectIntoUI(target);
+      projectsMetaList = await dbGetAllProjectsMeta();
+      showToast(`Открыт проект «${target.name}»`, 'success', 2000);
+    }
+
+    async function createNewCleanProject() {
+      closeProjectMenu();
+      await persistCurrentProjectNow();
+
+      const num = projectsMetaList.length + 1;
+      const fresh = createDefaultProjectTemplate(`Новый мультфильм ${num}`, false);
+      await dbPutProject(fresh);
+      await dbSetMeta('active_project_id', fresh.id);
+      projectsMetaList = await dbGetAllProjectsMeta();
+      hydrateProjectIntoUI(fresh);
+      showToast(`Создан чистый проект «${fresh.name}»`, 'success', 2200);
+    }
+
+    async function duplicateCurrentProject() {
+      closeProjectMenu();
+      await persistCurrentProjectNow();
+
+      const cloned = {
+        ...JSON.parse(JSON.stringify({
+          ...studioState,
+          scenes: [] // сцены очищаем для новой серии, а героев, локации, стиль и сюжет оставляем
+        })),
+        id: generateId('proj'),
+        name: `${studioState.name} (Серия ${projectsMetaList.length + 1})`,
+        updatedAt: Date.now(),
+        scenes: [
+          {
+            id: generateId('scene'),
+            number: 1,
+            title: 'Сцена 1',
+            x: 0,
+            y: 0,
+            aspectRatio: settings.aspectRatio || '16:9',
+            locationName: '',
+            locationMode: 'atmosphere',
+            imagePrompt: '',
+            videoPrompt: '',
+            imageDataUrl: null,
+            videoBlob: null,
+            activeView: 'image',
+            isGeneratingImage: false,
+            isGeneratingVideo: false,
+            videoStatusText: ''
+          }
+        ],
+        messages: [
+          {
+            id: generateId('msg'),
+            role: 'assistant',
+            text: 'Скопированы герои, локации, стиль и сюжет из предыдущего проекта. Холст сцен чистый — можно начинать новую серию!',
+            previewImage: null,
+            sceneNumber: null
+          }
+        ]
+      };
+
+      await dbPutProject(cloned);
+      await dbSetMeta('active_project_id', cloned.id);
+      projectsMetaList = await dbGetAllProjectsMeta();
+      hydrateProjectIntoUI(cloned);
+      showToast(`Создана копия «${cloned.name}»`, 'success', 2500);
+    }
+
+    function openRenameProjectModal() {
+      closeProjectMenu();
+      const modal = document.getElementById('projectActionModal');
+      document.getElementById('projectActionTitle').textContent = 'Переименовать проект';
+      document.getElementById('projectActionBody').innerHTML = `
+        <input id="renameProjectInput" type="text" value="${escapeHtml(studioState.name)}"
+          class="soft-input w-full rounded-2xl px-3 py-2 text-sm" placeholder="Название мультфильма" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeProjectActionModal()" class="btn-subtle px-3 py-1.5 rounded-xl text-xs font-semibold">Отмена</button>
+          <button onclick="confirmRenameProject()" class="btn-sage px-4 py-1.5 rounded-xl text-xs font-semibold">Сохранить</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('renameProjectInput')?.focus(), 50);
+    }
+
+    async function confirmRenameProject() {
+      const val = document.getElementById('renameProjectInput')?.value.trim();
+      if (!val) return;
+      studioState.name = val;
+      document.getElementById('currentProjectNameLabel').textContent = val;
+      await persistCurrentProjectNow();
+      projectsMetaList = await dbGetAllProjectsMeta();
+      closeProjectActionModal();
+      showToast('Название проекта обновлено', 'success', 1800);
+    }
+
+    function openDeleteProjectModal() {
+      closeProjectMenu();
+      if (projectsMetaList.length <= 1) {
+        showToast('Нельзя удалить единственный проект — сначала создай новый', 'warning');
+        return;
+      }
+      const modal = document.getElementById('projectActionModal');
+      document.getElementById('projectActionTitle').textContent = 'Удалить проект?';
+      document.getElementById('projectActionBody').innerHTML = `
+        <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+          Проект <b>«${escapeHtml(studioState.name)}»</b> со всеми сценами и референсами будет удалён из памяти браузера.
+        </p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeProjectActionModal()" class="btn-subtle px-3 py-1.5 rounded-xl text-xs font-semibold">Отмена</button>
+          <button onclick="confirmDeleteProject()" class="btn-terra px-4 py-1.5 rounded-xl text-xs font-semibold">Удалить</button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    async function confirmDeleteProject() {
+      const idToDelete = studioState.id;
+      await dbDeleteProject(idToDelete);
+      projectsMetaList = await dbGetAllProjectsMeta();
+      closeProjectActionModal();
+
+      if (projectsMetaList.length > 0) {
+        const nextProject = await dbGetProject(projectsMetaList[0].id);
+        await dbSetMeta('active_project_id', nextProject.id);
+        hydrateProjectIntoUI(nextProject);
+      }
+      showToast('Проект удалён', 'info', 2000);
+    }
+
+    function closeProjectActionModal() {
+      document.getElementById('projectActionModal').classList.add('hidden');
+    }
+
+    // Экспорт проекта в .json (включая стартовые кадры и референсы)
+    async function exportProjectToJson() {
+      closeProjectMenu();
+      showToast('Формирую файл проекта...', 'info', 2000);
+
+      const exportData = {
+        format: 'anymodel_storyboard_project_v1',
+        exportedAt: new Date().toISOString(),
+        project: {
+          ...studioState,
+          scenes: studioState.scenes.map(s => ({
+            ...s,
+            videoBlob: null, // MP4 блобы не сериализуются в JSON, сохраняются все стартовые кадры и промпты
+            activeView: 'image',
+            isGeneratingImage: false,
+            isGeneratingVideo: false,
+            videoStatusText: ''
+          }))
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeFileName = (studioState.name || 'project').replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_');
+      a.href = url;
+      a.download = `${safeFileName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Файл проекта сохранён!', 'success', 2200);
+    }
+
+    function triggerImportProjectJson() {
+      closeProjectMenu();
+      document.getElementById('importProjectJsonInput').click();
+    }
+
+    document.getElementById('importProjectJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const importedProj = parsed.project || parsed;
+        if (!importedProj || typeof importedProj !== 'object') {
+          throw new Error('Неверный формат файла проекта');
+        }
+
+        await persistCurrentProjectNow();
+        const newProj = {
+          ...createDefaultProjectTemplate(importedProj.name || file.name.replace(/\.json$/i, ''), false),
+          ...importedProj,
+          id: generateId('proj'),
+          updatedAt: Date.now()
+        };
+
+        await dbPutProject(newProj);
+        await dbSetMeta('active_project_id', newProj.id);
+        projectsMetaList = await dbGetAllProjectsMeta();
+        hydrateProjectIntoUI(newProj);
+        showToast(`Проект «${newProj.name}» импортирован!`, 'success', 2500);
+      } catch (err) {
+        showToast(`Ошибка импорта: ${err.message}`, 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 4. КАЛЬКУЛЯТОР ЦЕН И КАТАЛОГ МОДЕЛЕЙ ANYMODEL
+     * ============================================================================
+     */
     function formatTokensEquivalent(tokens) {
       const t = Math.max(0, Math.round(Number(tokens) || 0));
       if (t === 0) return { tokensStr: '0 ток.', usdStr: '$0', rubStr: '0 ₽', compact: 'Бесплатно' };
@@ -975,11 +1497,6 @@
       }
     }
 
-    /**
-     * ============================================================================
-     * 3. СИНХРОНИЗАЦИЯ КАТАЛОГА И БАЛАНСА ANYMODEL
-     * ============================================================================
-     */
     async function fetchAnymodelBalance(silent = false) {
       const headerEl = document.getElementById('headerBalanceText');
       const cornerEl = document.getElementById('canvasCornerBalanceText');
@@ -1116,7 +1633,7 @@
 
     /**
      * ============================================================================
-     * 4. МОДАЛЬНОЕ ОКНО ВЫБОРА МОДЕЛИ И КАЛЬКУЛЯТОР ЦЕНЫ
+     * 5. МОДАЛЬНОЕ ОКНО ВЫБОРА МОДЕЛИ И КАЛЬКУЛЯТОР ЦЕНЫ
      * ============================================================================
      */
     function openModelPicker(kind) {
@@ -1221,7 +1738,6 @@
         items = items.filter(m => doesModelSupportRef(m));
       }
 
-      // Сортировка: избранные и бесплатные наверху
       items.sort((a, b) => {
         const aFav = settings.favorites.includes(a.id) ? 1 : 0;
         const bFav = settings.favorites.includes(b.id) ? 1 : 0;
@@ -1397,7 +1913,7 @@
 
     /**
      * ============================================================================
-     * 5. УПРАВЛЕНИЕ РАЗДЕЛИТЕЛЕМ ОКОН, ТЕМОЙ И ПЕРСОНАЖАМИ
+     * 6. СОХРАНЕНИЕ, ТЕМА, СПЛИТ-СКРИН И ИНДИКАТОРЫ
      * ============================================================================
      */
     const videoUrlCache = new Map();
@@ -1415,10 +1931,18 @@
       }
     }
 
+    async function persistCurrentProjectNow() {
+      studioState.updatedAt = Date.now();
+      await dbPutProject(studioState);
+    }
+
     let saveDebounce = null;
     function scheduleSave() {
       clearTimeout(saveDebounce);
-      saveDebounce = setTimeout(() => saveProjectToDB(studioState), 250);
+      saveDebounce = setTimeout(async () => {
+        await persistCurrentProjectNow();
+        projectsMetaList = await dbGetAllProjectsMeta();
+      }, 250);
     }
 
     function applyTheme() {
@@ -1523,8 +2047,9 @@
     }
 
     function updateFixedIndicators() {
+      const storyCount = (studioState.storyScript || '').trim() ? 1 : 0;
       const styleCount = (studioState.globalInstructions.trim() ? 1 : 0) + (studioState.styleMoodboard?.length || 0);
-      const count = styleCount + studioState.characters.length + (studioState.locations?.length || 0);
+      const count = storyCount + styleCount + studioState.characters.length + (studioState.locations?.length || 0);
       const badge = document.getElementById('fixedCountBadge');
       if (badge) badge.textContent = `🔒 ${count}`;
 
@@ -1598,6 +2123,26 @@
         .replace(/"/g, '&quot;');
     }
 
+    function copyTextSafe(text, label = 'Промпт') {
+      if (!text) {
+        showToast('Поле пустое — нечего копировать', 'warning', 1800);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} скопирован!`, 'success', 1800);
+      } catch {
+        showToast('Не удалось скопировать текст', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
     function getSizeFromAspect(ratio) {
       if (ratio === '9:16') return '768x1344';
       if (ratio === '1:1') return '1024x1024';
@@ -1659,6 +2204,83 @@
       hiddenFileInput.click();
     }
 
+    /**
+     * ============================================================================
+     * 7. МАССОВАЯ ЗАГРУЗКА СТАРТОВЫХ КАДРОВ ПАЧКОЙ («📂 Кадры пачкой»)
+     * ============================================================================
+     */
+    function triggerBatchFramesUpload() {
+      document.getElementById('batchFramesInput').click();
+    }
+
+    document.getElementById('batchFramesInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      // Сортируем по имени файла с учётом чисел (1, 2, 10)
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+      showToast(`Загружаю и сжимаю кадры (${files.length} шт.)...`, 'info', 2500);
+
+      // Если на холсте только одна пустая карточка без фото и промптов — заменим её первой картинкой
+      const hasOnlySingleEmptyCard =
+        studioState.scenes.length === 1 &&
+        !studioState.scenes[0].imageDataUrl &&
+        !studioState.scenes[0].videoBlob &&
+        !studioState.scenes[0].imagePrompt.trim() &&
+        !studioState.scenes[0].videoPrompt.trim();
+
+      let startNum = hasOnlySingleEmptyCard
+        ? 1
+        : studioState.scenes.reduce((max, s) => Math.max(max, s.number), 0) + 1;
+
+      if (hasOnlySingleEmptyCard) {
+        studioState.scenes = [];
+      }
+
+      const cols = 4;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const rawDataUrl = await blobToDataURL(file);
+        const optimizedDataUrl = await resizeImageDataUrl(rawDataUrl, 1280);
+        const num = startNum + i;
+        const idxZero = num - 1;
+        const cleanTitle = file.name.replace(/\.[^/.]+$/, '').slice(0, 26) || `Сцена ${num}`;
+
+        studioState.scenes.push({
+          id: generateId('scene'),
+          number: num,
+          title: cleanTitle,
+          x: (idxZero % cols) * (CARD_WIDTH + 38),
+          y: Math.floor(idxZero / cols) * 350,
+          aspectRatio: settings.aspectRatio || '16:9',
+          locationName: '',
+          locationMode: 'atmosphere',
+          imagePrompt: '',
+          videoPrompt: '',
+          imageDataUrl: optimizedDataUrl,
+          videoBlob: null,
+          activeView: 'image',
+          isGeneratingImage: false,
+          isGeneratingVideo: false,
+          videoStatusText: ''
+        });
+      }
+
+      studioState.scenes.sort((a, b) => a.number - b.number);
+      await persistCurrentProjectNow();
+      projectsMetaList = await dbGetAllProjectsMeta();
+      renderScenes();
+      requestAnimationFrame(() => fitAllScenes());
+
+      addChatMessage(
+        'assistant',
+        `📂 Загружено стартовых кадров: ${files.length} шт. (Сцены ${startNum}–${startNum + files.length - 1}).\nЕсли в разделе «📖 Сюжет» записан сценарий, нажми «📖 Промпты по сюжету», чтобы я заполнил промпты движения для всех кадров!`
+      );
+
+      e.target.value = '';
+    });
+
     function attachImageToChat() {
       triggerImageUpload((dataUrl) => {
         attachedChatImage = dataUrl;
@@ -1694,7 +2316,7 @@
 
     /**
      * ============================================================================
-     * 6. ЧАТ-РЕЖИССЁР (GOOGLE GEMINI API + УЧЁТ ЛИМИТА СИМВОЛОВ МОДЕЛИ)
+     * 8. ЧАТ-РЕЖИССЁР (GOOGLE GEMINI API + ТАЙМАУТ 25С + СЮЖЕТ + ПАКЕТНЫЕ ПРОМПТЫ)
      * ============================================================================
      */
     function fillChatPrompt(text) {
@@ -1758,7 +2380,7 @@
           <div class="rounded-2xl rounded-bl-sm border px-3 py-2 text-[11px] flex items-center gap-1.5"
             style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-secondary);">
             <span class="inline-block w-1.5 h-1.5 rounded-full animate-ping" style="background-color: var(--accent-sage);"></span>
-            <span>Режиссёр готовит сцену...</span>
+            <span>Режиссёр готовит сцену (до 25 сек)...</span>
           </div>
         </div>
       ` : '');
@@ -1769,16 +2391,17 @@
     function getOrCreateSceneByNumber(num, title = '') {
       let scene = studioState.scenes.find(s => s.number === num);
       if (!scene) {
-        const last = studioState.scenes[studioState.scenes.length - 1];
-        const nextX = last ? last.x + CARD_WIDTH + 38 : 0;
-        const nextY = last ? last.y : 0;
+        const idxZero = num - 1;
+        const cols = 4;
         scene = {
           id: generateId('scene'),
           number: num,
           title: title || `Сцена ${num}`,
-          x: nextX,
-          y: nextY,
+          x: (idxZero % cols) * (CARD_WIDTH + 38),
+          y: Math.floor(idxZero / cols) * 350,
           aspectRatio: settings.aspectRatio || '16:9',
+          locationName: '',
+          locationMode: 'atmosphere',
           imagePrompt: '',
           videoPrompt: '',
           imageDataUrl: null,
@@ -1794,6 +2417,128 @@
         scene.title = title;
       }
       return scene;
+    }
+
+    // Безопасный вызов Gemini с жёстким таймаутом 25 секунд (AbortController)
+    async function fetchGeminiWithTimeout(payload, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timerId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Ошибка Gemini (${res.status})`);
+        }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          throw new Error('Таймаут ответа Gemini (25 сек). Проверь VPN или модель в «🔑 Ключи API».');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timerId);
+      }
+    }
+
+    function parseGeminiJsonSafe(rawText) {
+      const cleaned = String(rawText || '')
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error('Gemini вернул некорректный формат ответа. Попробуй повторить запрос.');
+      }
+    }
+
+    // Разбивка сюжета на сцены прямо из вкладки «📖 Сюжет»
+    async function splitStoryIntoScenesWithGemini() {
+      const script = (studioState.storyScript || '').trim();
+      if (!script) {
+        showToast('Сначала впиши текст сказки или сценария в поле выше', 'warning');
+        return;
+      }
+      if (!settings.geminiKey) {
+        showToast('Добавь бесплатный ключ Google Gemini в «🔑 Ключи API»', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      const btn = document.getElementById('splitStoryBtn');
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Разбиваю сюжет на 5-сек сцены...</span>';
+
+      const activeImgModel = getActiveImageModel();
+      const maxImgChars = Math.max(300, (activeImgModel?.maxPromptChars || 800) - 40);
+      const selectedChars = studioState.characters.filter(c => studioState.selectedCharacterIds.includes(c.id));
+      const charsContext = selectedChars.map(c => `- ${c.name}: ${c.description}`).join('\n') || 'None';
+
+      const prompt = `Break this cartoon story into sequential 5-second storyboard scenes (from 2 to 10 scenes depending on story length).
+Each scene must represent ONLY ONE brief 5-second action beat — do NOT cram the entire story into a single scene!
+
+GLOBAL STYLE: ${studioState.globalInstructions || '3D Pixar animation style'}
+CHARACTERS:
+${charsContext}
+
+STORY SCRIPT:
+${script}
+
+Return ONLY valid JSON:
+{
+  "scenes": [
+    {
+      "scene_number": 1,
+      "title": "Короткое название на русском",
+      "image_prompt": "English static frame prompt <= ${maxImgChars} chars",
+      "video_prompt": "English 5-second silent character & camera motion prompt <= 600 chars"
+    }
+  ]
+}`;
+
+      try {
+        const data = await fetchGeminiWithTimeout({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.6, responseMimeType: 'application/json' }
+        }, 25000);
+
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = parseGeminiJsonSafe(raw);
+        const list = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+        if (list.length === 0) throw new Error('Не удалось выделить сцены из текста');
+
+        list.forEach((item, idx) => {
+          const num = Number(item.scene_number) || (idx + 1);
+          const scene = getOrCreateSceneByNumber(num, item.title || `Сцена ${num}`);
+          if (item.image_prompt) scene.imagePrompt = String(item.image_prompt).slice(0, maxImgChars);
+          if (item.video_prompt) scene.videoPrompt = String(item.video_prompt).slice(0, 1500);
+        });
+
+        await persistCurrentProjectNow();
+        projectsMetaList = await dbGetAllProjectsMeta();
+        renderScenes();
+        closeInstructionsDrawer();
+        requestAnimationFrame(() => fitAllScenes());
+        addChatMessage('assistant', `📖 Сюжет разбит на ${list.length} сцен! Карточки на холсте заполнены промптами кадра и движения.`);
+        showToast(`Создано/обновлено сцен: ${list.length}`, 'success', 2500);
+      } catch (err) {
+        showToast(`Ошибка разбивки: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+      }
     }
 
     async function sendChatMessage() {
@@ -1834,13 +2579,21 @@
         : 'No specific location selected.';
 
       const scenesContext = studioState.scenes.length > 0
-        ? studioState.scenes.map(s => `- Scene ${s.number} ("${s.title}"): hasImage=${Boolean(s.imageDataUrl)}, hasVideo=${Boolean(s.videoBlob)}, imagePrompt="${s.imagePrompt.slice(0, 100)}"`).join('\n')
+        ? studioState.scenes.map(s => `- Scene ${s.number} ("${s.title}"): hasImage=${Boolean(s.imageDataUrl)}, hasVideo=${Boolean(s.videoBlob)}, imagePrompt="${s.imagePrompt.slice(0, 90)}", videoPrompt="${s.videoPrompt.slice(0, 90)}"`).join('\n')
         : 'Canvas is empty.';
 
-      const recentHistory = studioState.messages.slice(-8).map(m => `${m.role === 'user' ? 'User' : 'Director'}: ${m.text}`).join('\n');
+      const storyContext = (studioState.storyScript || '').trim()
+        ? studioState.storyScript.trim().slice(0, 3500)
+        : 'No story script provided yet.';
+
+      const recentHistory = studioState.messages.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Director'}: ${m.text}`).join('\n');
 
       const systemPrompt = `You are an AI Animation Director controlling a 2D storyboard canvas next to this chat.
 The user writes in Russian. Reply briefly in friendly Russian and return a JSON action to update the canvas.
+
+FULL STORY SCRIPT (CONTEXT ONLY):
+${storyContext}
+CRITICAL STORY RULE: Use the story script above ONLY to understand the overall narrative flow, emotional mood, and continuity between scenes. NEVER try to cram the entire story into a single 5-second video clip! Each scene represents only ONE short 5-second beat.
 
 FIXED GLOBAL STYLE:
 ${studioState.globalInstructions || '3D Pixar animation style, warm soft lighting'}
@@ -1860,60 +2613,84 @@ ${scenesContext}
 USER ATTACHED IMAGE IN THIS TURN: ${Boolean(attachedImg)}
 
 Available action types:
-- "create_or_update_scene": Draw/create/redraw a static frame on the canvas.
-- "animate_scene": Animate an existing scene (or attached image) into video.
+- "create_or_update_scene": Draw/create/redraw a static frame on the canvas (triggers image generation).
+- "animate_scene": Animate an existing scene (or attached image) into video (triggers video generation).
 - "continue_scene": Extract the last frame of an existing animated scene and continue it into the next scene.
+- "update_prompts_only": Fill or update image_prompt / video_prompt for one or MULTIPLE existing scenes on the canvas WITHOUT triggering costly generation (use this when user asks to write prompts for scenes 1-5 based on the story script).
 - "none": Conversational answer only.
 
-STRICT PROMPT LENGTH LIMITS (CRITICAL):
-1. "image_prompt": English only, STRICTLY <= ${maxImgChars} characters! Incorporate FIXED GLOBAL STYLE, exact appearance of active characters, and active location rules. If location mode is "ATMOSPHERE & STYLE ONLY", describe a fresh camera angle/composition while keeping the same forest/environment style. If location mode is "EXACT BUILDING/STRUCTURE", explicitly describe preserving the exact building architecture.
-2. "video_prompt": English only, STRICTLY <= ${maxVidChars} characters! Describe silent character motion, facial expressions, and camera movement (no spoken dialogue).
-3. If user attached an image without naming a scene number, assign scene_number = ${studioState.scenes.length + 1}.
+STRICT PROMPT LENGTH LIMITS:
+1. "image_prompt": English only, STRICTLY <= ${maxImgChars} characters!
+2. "video_prompt": English only, STRICTLY <= ${maxVidChars} characters! Describe silent 5-second character motion, facial expressions, and camera movement (no spoken dialogue).
 
 Return ONLY valid JSON:
 {
   "reply": "Короткий дружелюбный ответ на русском",
   "action": {
-    "type": "create_or_update_scene" | "animate_scene" | "continue_scene" | "none",
+    "type": "create_or_update_scene" | "animate_scene" | "continue_scene" | "update_prompts_only" | "none",
     "scene_number": 1,
     "title": "Короткое название сцены",
     "character_names": ["Лисёнок Рыжик"],
     "image_prompt": "English image prompt <= ${maxImgChars} chars",
-    "video_prompt": "English motion prompt <= ${maxVidChars} chars"
+    "video_prompt": "English motion prompt <= ${maxVidChars} chars",
+    "batch_scenes": [
+      {
+        "scene_number": 1,
+        "title": "Название сцены 1",
+        "image_prompt": "English image prompt",
+        "video_prompt": "English video motion prompt"
+      }
+    ]
   }
 }`;
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: `Chat history:\n${recentHistory}\n\nLatest user message: ${userText || 'Оживи это фото'}` }] }],
-            generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `Ошибка Gemini (${res.status})`);
+        const data = await fetchGeminiWithTimeout({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: `Chat history:\n${recentHistory}\n\nLatest user message: ${userText || 'Оживи это фото'}` }] }],
+          generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+        }, 25000);
 
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        const parsed = parseGeminiJsonSafe(raw);
         const action = parsed.action || { type: 'none' };
 
         isAgentThinking = false;
         addChatMessage('assistant', parsed.reply || 'Выполняю!', {
-          sceneNumber: action?.type !== 'none' ? action?.scene_number : null
+          sceneNumber: (action?.type !== 'none' && action?.type !== 'update_prompts_only') ? (action?.scene_number || 1) : null
         });
 
         if (!action || action.type === 'none') return;
 
+        // Пакетное обновление промптов без запуска платной генерации
+        if (action.type === 'update_prompts_only') {
+          const batch = Array.isArray(action.batch_scenes) && action.batch_scenes.length > 0
+            ? action.batch_scenes
+            : [{
+                scene_number: Number(action.scene_number) || 1,
+                title: action.title,
+                image_prompt: action.image_prompt,
+                video_prompt: action.video_prompt
+              }];
+
+          batch.forEach(item => {
+            const num = Number(item.scene_number) || 1;
+            const sc = getOrCreateSceneByNumber(num, item.title);
+            if (item.image_prompt) sc.imagePrompt = String(item.image_prompt).slice(0, maxImgChars);
+            if (item.video_prompt) sc.videoPrompt = String(item.video_prompt).slice(0, maxVidChars);
+          });
+
+          scheduleSave();
+          renderScenes();
+          showToast(`Обновлены промпты для ${batch.length} сцен`, 'success', 2200);
+          return;
+        }
+
         const sceneNum = Number(action.scene_number) || 1;
         const scene = getOrCreateSceneByNumber(sceneNum, action.title);
         if (attachedImg) scene.imageDataUrl = attachedImg;
-        if (action.image_prompt) scene.imagePrompt = action.image_prompt.slice(0, maxImgChars);
-        if (action.video_prompt) scene.videoPrompt = action.video_prompt.slice(0, maxVidChars);
+        if (action.image_prompt) scene.imagePrompt = String(action.image_prompt).slice(0, maxImgChars);
+        if (action.video_prompt) scene.videoPrompt = String(action.video_prompt).slice(0, maxVidChars);
         scene.aspectRatio = settings.aspectRatio || scene.aspectRatio || '16:9';
         if (activeLoc) {
           scene.locationName = activeLoc.name;
@@ -1940,7 +2717,7 @@ Return ONLY valid JSON:
 
     /**
      * ============================================================================
-     * 7. ГЕНЕРАЦИЯ КАРТИНОК И ВИДЕО ЧЕРЕЗ ANYMODEL API (С УЧЁТОМ МОДЕЛИ И РЕЖИМА ЛОКАЦИИ)
+     * 9. ГЕНЕРАЦИЯ КАРТИНОК И ВИДЕО ЧЕРЕЗ ANYMODEL API
      * ============================================================================
      */
     async function executeImageGeneration(sceneId, matchedCharacterNames = []) {
@@ -1959,7 +2736,6 @@ Return ONLY valid JSON:
       const rawPrompt = (scene.imagePrompt || scene.title || '3D animated scene').trim();
       const safePrompt = rawPrompt.slice(0, limit);
 
-      // 1. Собираем референсы активных героев
       const activeChars = studioState.characters.filter(c => studioState.selectedCharacterIds.includes(c.id));
       const refImages = activeChars
         .filter(c => c.referenceImage && (
@@ -1969,8 +2745,6 @@ Return ONLY valid JSON:
         ))
         .map(c => c.referenceImage);
 
-      // 2. Если активна локация в режиме "Точная постройка" (structure) — добавляем её референс в массив!
-      // В режиме "Атмосфера" (atmosphere) и для Moodboard стиля картинка НЕ добавляется, чтобы не дублировать фон.
       const activeLoc = (studioState.locations || []).find(l => l.id === studioState.selectedLocationId);
       if (activeLoc && activeLoc.mode === 'structure' && activeLoc.referenceImage) {
         refImages.push(activeLoc.referenceImage);
@@ -2066,7 +2840,7 @@ Return ONLY valid JSON:
         return;
       }
       if (!scene.imageDataUrl) {
-        showToast('Сначала нужен кадр (картинка) для этой сцены', 'warning');
+        showToast('Сначала загрузи или сгенерируй стартовый кадр для этой сцены', 'warning');
         return;
       }
 
@@ -2217,7 +2991,7 @@ Return ONLY valid JSON:
 
     /**
      * ============================================================================
-     * 8. БЕСКОНЕЧНЫЙ 2D-ХОЛСТ (PAN / ZOOM / DRAG / СЕТКА СТРЕЛОК / КАРТОЧКИ)
+     * 10. БЕСКОНЕЧНЫЙ 2D-ХОЛСТ (PAN / ZOOM / DRAG / СЕТКА СТРЕЛОК / КАРТОЧКИ)
      * ============================================================================
      */
     const viewport = document.getElementById('canvasViewport');
@@ -2546,7 +3320,7 @@ Return ONLY valid JSON:
                 ` : `
                   <div class="p-3 text-center space-y-1.5">
                     <div class="text-[11px] font-medium" style="color: var(--text-secondary);">Пустой кадр</div>
-                    <div class="text-[10px]" style="color: var(--text-muted);">Напиши команду слева в чате или загрузи своё фото</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">Загрузи стартовое фото или сгенерируй кадр</div>
                   </div>
                 `}
 
@@ -2563,14 +3337,19 @@ Return ONLY valid JSON:
               </div>
             </div>
 
-            <!-- Быстрые кнопки под кадром с указанием цены оживления -->
+            <!-- Быстрые кнопки под кадром -->
             <div class="px-2.5 pb-2 flex flex-wrap items-center gap-1">
               ${scene.imageDataUrl ? `
                 <button onclick="executeVideoGeneration('${scene.id}')" ${scene.isGeneratingVideo ? 'disabled' : ''}
                   class="btn-terra-soft flex-1 py-1 px-2 rounded-xl text-[10px] font-semibold transition disabled:opacity-45 truncate">
                   🎬 Оживить (${vidPriceCompact})
                 </button>
-              ` : ''}
+              ` : `
+                <button onclick="executeImageGeneration('${scene.id}')" ${scene.isGeneratingImage ? 'disabled' : ''}
+                  class="btn-sage-soft flex-1 py-1 px-2 rounded-xl text-[10px] font-semibold transition disabled:opacity-45 truncate">
+                  🎨 Нарисовать кадр
+                </button>
+              `}
 
               ${videoUrl ? `
                 <button onclick="executeContinueFromScene(${scene.number})"
@@ -2594,26 +3373,42 @@ Return ONLY valid JSON:
                 </button>
               ` : `
                 <button onclick="uploadCustomScenePhoto('${scene.id}')"
-                  class="btn-subtle w-full py-1.5 px-2 rounded-xl text-[10px] font-semibold transition">
+                  class="btn-subtle py-1 px-2 rounded-xl text-[10px] font-semibold transition">
                   📁 Своё фото
                 </button>
               `}
             </div>
 
-            <!-- Скрываемый спойлер с промптами -->
+            <!-- Скрываемый спойлер с промптами и кнопками копирования -->
             <details class="border-t px-2.5 py-1.5" style="border-color: var(--border-soft); background-color: var(--bg-subtle);">
-              <summary class="text-[10px] font-medium cursor-pointer select-none" style="color: var(--text-muted);">
-                ▸ Промпты
+              <summary class="text-[10px] font-medium cursor-pointer select-none flex items-center justify-between" style="color: var(--text-muted);">
+                <span>▸ Промпты</span>
+                ${(scene.imagePrompt || scene.videoPrompt) ? '<span class="text-[9px]" style="color: var(--accent-sage);">● заполнено</span>' : ''}
               </summary>
               <div class="pt-1.5 pb-1 space-y-1.5">
-                <textarea rows="2" placeholder="Промпт фото (EN)..."
-                  oninput="updateScenePromptQuick('${scene.id}', 'imagePrompt', this.value)"
-                  class="w-full rounded-xl p-1.5 text-[10px] border outline-none resize-none"
-                  style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">${escapeHtml(scene.imagePrompt)}</textarea>
-                <textarea rows="2" placeholder="Промпт видео (EN)..."
-                  oninput="updateScenePromptQuick('${scene.id}', 'videoPrompt', this.value)"
-                  class="w-full rounded-xl p-1.5 text-[10px] border outline-none resize-none"
-                  style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">${escapeHtml(scene.videoPrompt)}</textarea>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[9px] font-semibold" style="color: var(--text-secondary);">Промпт кадра (Image):</span>
+                    <button onclick="copyTextSafe(studioState.scenes.find(x => x.id === '${scene.id}')?.imagePrompt, 'Промпт кадра')"
+                      class="text-[9px] font-semibold hover:underline" style="color: var(--accent-sage);">Копировать</button>
+                  </div>
+                  <textarea rows="2" placeholder="Промпт фото (EN)..."
+                    oninput="updateScenePromptQuick('${scene.id}', 'imagePrompt', this.value)"
+                    class="w-full rounded-xl p-1.5 text-[10px] border outline-none resize-none"
+                    style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">${escapeHtml(scene.imagePrompt)}</textarea>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[9px] font-semibold" style="color: var(--text-secondary);">Промпт движения (Video):</span>
+                    <button onclick="copyTextSafe(studioState.scenes.find(x => x.id === '${scene.id}')?.videoPrompt, 'Промпт движения')"
+                      class="text-[9px] font-semibold hover:underline" style="color: var(--accent-terra);">Копировать</button>
+                  </div>
+                  <textarea rows="2" placeholder="Промпт видео (EN)..."
+                    oninput="updateScenePromptQuick('${scene.id}', 'videoPrompt', this.value)"
+                    class="w-full rounded-xl p-1.5 text-[10px] border outline-none resize-none"
+                    style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">${escapeHtml(scene.videoPrompt)}</textarea>
+                </div>
               </div>
             </details>
 
@@ -2626,12 +3421,13 @@ Return ONLY valid JSON:
 
     /**
      * ============================================================================
-     * 9. ВЫДВИЖНАЯ ПАНЕЛЬ: СТИЛИСТИКА (MOODBOARD), ГЕРОИ И ЛОКАЦИИ (2 РЕЖИМА)
+     * 11. ВЫДВИЖНАЯ ПАНЕЛЬ: СЮЖЕТ, СТИЛИСТИКА, ГЕРОИ И ЛОКАЦИИ
      * ============================================================================
      */
     function switchDrawerSection(section) {
       activeDrawerSection = section;
       const map = {
+        story: { btn: 'drawerTabStoryBtn', sec: 'drawerSectionStory' },
         style: { btn: 'drawerTabStyleBtn', sec: 'drawerSectionStyle' },
         characters: { btn: 'drawerTabCharsBtn', sec: 'drawerSectionCharacters' },
         locations: { btn: 'drawerTabLocsBtn', sec: 'drawerSectionLocations' }
@@ -2723,17 +3519,10 @@ Return ONLY valid JSON:
           parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
         }
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.geminiModel)}:generateContent?key=${encodeURIComponent(settings.geminiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts }],
-          generationConfig: { temperature: 0.4 }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Ошибка Gemini Vision (${res.status})`);
+      const data = await fetchGeminiWithTimeout({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0.4 }
+      }, 25000);
       return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
     }
 
@@ -2895,7 +3684,7 @@ Return ONLY valid JSON:
       `).join('');
     }
 
-    // --- ЛОКАЦИИ И ПОСТРОЙКИ (ДВА РЕЖИМА: АТМОСФЕРА ИЛИ ТОЧНАЯ ПОСТРОЙКА) ---
+    // --- ЛОКАЦИИ И ПОСТРОЙКИ ---
     function addLocation() {
       if (!Array.isArray(studioState.locations)) studioState.locations = [];
       const id = generateId('loc');
@@ -2997,7 +3786,6 @@ Return ONLY valid JSON:
               <button onclick="deleteLocation('${l.id}')" class="btn-subtle p-1.5 rounded-xl text-xs shrink-0">✕</button>
             </div>
 
-            <!-- Переключатель режима удержания локации -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl border" style="background-color: var(--bg-subtle); border-color: var(--border-soft);">
               <button onclick="updateLocationField('${l.id}', 'mode', 'atmosphere')"
                 class="py-1.5 px-2 rounded-xl text-[10px] sm:text-[11px] font-semibold transition text-center"
@@ -3056,118 +3844,9 @@ Return ONLY valid JSON:
       }).join('');
     }
 
-    function closeInstructionsDrawer() {
-      document.getElementById('instructionsDrawer').classList.add('-translate-x-full');
-      document.getElementById('drawerBackdrop').classList.add('hidden');
-    }
-
-    function addCharacter() {
-      const id = generateId('char');
-      studioState.characters.push({
-        id,
-        name: `Герой ${studioState.characters.length + 1}`,
-        description: '',
-        referenceImage: null
-      });
-      if (!Array.isArray(studioState.selectedCharacterIds)) studioState.selectedCharacterIds = [];
-      studioState.selectedCharacterIds.push(id);
-      updateFixedIndicators();
-      scheduleSave();
-      renderCharacters();
-    }
-
-    function deleteCharacter(charId) {
-      studioState.characters = studioState.characters.filter(c => c.id !== charId);
-      studioState.selectedCharacterIds = (studioState.selectedCharacterIds || []).filter(id => id !== charId);
-      updateFixedIndicators();
-      scheduleSave();
-      renderCharacters();
-    }
-
-    function updateCharacterField(charId, field, value) {
-      const c = studioState.characters.find(item => item.id === charId);
-      if (!c) return;
-      c[field] = value;
-      updateFixedIndicators();
-      scheduleSave();
-    }
-
-    function uploadCharacterReference(charId) {
-      triggerImageUpload((dataUrl) => {
-        const c = studioState.characters.find(item => item.id === charId);
-        if (!c) return;
-        c.referenceImage = dataUrl;
-        updateFixedIndicators();
-        scheduleSave();
-        renderCharacters();
-        showToast('Референс персонажа зафиксирован', 'success', 2000);
-      });
-    }
-
-    function removeCharacterReference(charId) {
-      const c = studioState.characters.find(item => item.id === charId);
-      if (!c) return;
-      c.referenceImage = null;
-      updateFixedIndicators();
-      scheduleSave();
-      renderCharacters();
-    }
-
-    function renderCharacters() {
-      const container = document.getElementById('charactersListContainer');
-      if (!container) return;
-
-      if (studioState.characters.length === 0) {
-        container.innerHTML = `
-          <div class="studio-card rounded-3xl p-4 text-center border-dashed">
-            <p class="text-xs" style="color: var(--text-secondary);">Пока нет персонажей. Нажми «+ Добавить персонажа».</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = studioState.characters.map((c) => `
-        <div class="studio-card rounded-3xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <input type="text" value="${escapeHtml(c.name)}" placeholder="Имя персонажа"
-              oninput="updateCharacterField('${c.id}', 'name', this.value)"
-              class="soft-input rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold w-full" />
-            <button onclick="deleteCharacter('${c.id}')" class="btn-subtle p-1.5 rounded-xl text-xs shrink-0">✕</button>
-          </div>
-
-          <div class="soft-input rounded-2xl border-dashed p-2.5">
-            ${c.referenceImage ? `
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold" style="color: var(--accent-sage);">🔒 Референс зафиксирован</span>
-                  <div class="flex gap-1">
-                    <button onclick="uploadCharacterReference('${c.id}')" class="btn-subtle px-2 py-0.5 rounded-lg text-[10px] font-semibold">Заменить</button>
-                    <button onclick="removeCharacterReference('${c.id}')" class="btn-subtle px-2 py-0.5 rounded-lg text-[10px] font-semibold">Убрать</button>
-                  </div>
-                </div>
-                <div class="rounded-xl overflow-hidden border aspect-[4/3] max-h-36 mx-auto flex items-center justify-center"
-                  style="background-color: var(--bg-card); border-color: var(--border-soft);">
-                  <img src="${c.referenceImage}" alt="${escapeHtml(c.name)}" class="w-full h-full object-contain" />
-                </div>
-              </div>
-            ` : `
-              <button onclick="uploadCharacterReference('${c.id}')" class="w-full py-3 text-center space-y-0.5">
-                <div class="text-xs font-semibold" style="color: var(--accent-sage);">🖼️ Загрузить референс героя</div>
-                <div class="text-[10px]" style="color: var(--text-secondary);">Чат-режиссёр будет опираться на этот портрет</div>
-              </button>
-            `}
-          </div>
-
-          <textarea rows="2" placeholder="Описание внешности, глаз, одежды..."
-            oninput="updateCharacterField('${c.id}', 'description', this.value)"
-            class="soft-input w-full rounded-2xl p-2.5 text-xs resize-none leading-relaxed">${escapeHtml(c.description)}</textarea>
-        </div>
-      `).join('');
-    }
-
     /**
      * ============================================================================
-     * 10. НАСТРОЙКИ API И ЗАПУСК ПРИЛОЖЕНИЯ
+     * 12. НАСТРОЙКИ API И ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
      * ============================================================================
      */
     function handleGeminiPresetChange(val) {
@@ -3225,6 +3904,12 @@ Return ONLY valid JSON:
       }
     }
 
+    document.getElementById('storyScriptInput').addEventListener('input', (e) => {
+      studioState.storyScript = e.target.value;
+      updateFixedIndicators();
+      scheduleSave();
+    });
+
     document.getElementById('globalInstructionsInput').addEventListener('input', (e) => {
       studioState.globalInstructions = e.target.value;
       updateFixedIndicators();
@@ -3240,40 +3925,31 @@ Return ONLY valid JSON:
       applyTheme();
       applySplitLayout();
 
-      const saved = await loadProjectFromDB();
-      if (saved && Array.isArray(saved.scenes)) {
-        studioState = {
-          ...studioState,
-          ...saved
-        };
-        if (!Array.isArray(studioState.selectedCharacterIds)) {
-          studioState.selectedCharacterIds = (studioState.characters || []).map(c => c.id);
+      projectsMetaList = await dbGetAllProjectsMeta();
+      let activeId = await dbGetMeta('active_project_id');
+      let loadedProject = activeId ? await dbGetProject(activeId) : null;
+
+      // Если база v3 пустая — проверяем старую базу v2 или создаём стартовый проект
+      if (!loadedProject && projectsMetaList.length === 0) {
+        const legacy = await migrateFromLegacyDBIfNeeded();
+        if (legacy) {
+          loadedProject = {
+            ...createDefaultProjectTemplate('Мой мультфильм', false),
+            ...legacy,
+            id: generateId('proj')
+          };
+        } else {
+          loadedProject = createDefaultProjectTemplate('Мой мультфильм', true);
         }
-        if (!Array.isArray(studioState.locations)) {
-          studioState.locations = [];
-        }
-        if (!Array.isArray(studioState.styleMoodboard)) {
-          studioState.styleMoodboard = [];
-        }
-        studioState.scenes.forEach((s, i) => {
-          if (typeof s.number !== 'number') s.number = i + 1;
-          if (typeof s.x !== 'number') s.x = i * (CARD_WIDTH + 38);
-          if (typeof s.y !== 'number') s.y = 0;
-          s.isGeneratingImage = false;
-          s.isGeneratingVideo = false;
-          s.videoStatusText = '';
-        });
+        await dbPutProject(loadedProject);
+        await dbSetMeta('active_project_id', loadedProject.id);
+        projectsMetaList = await dbGetAllProjectsMeta();
+      } else if (!loadedProject && projectsMetaList.length > 0) {
+        loadedProject = await dbGetProject(projectsMetaList[0].id);
+        await dbSetMeta('active_project_id', loadedProject.id);
       }
 
-      document.getElementById('globalInstructionsInput').value = studioState.globalInstructions || '';
-      document.getElementById('negativeInstructionsInput').value = studioState.negativeInstructions || '';
-
-      renderStyleMoodboard();
-      renderCharacters();
-      renderLocations();
-      renderScenes();
-      renderChatMessages();
-      updateFixedIndicators();
+      hydrateProjectIntoUI(loadedProject);
       updateModelPillsUI();
       applyCameraTransform();
 

@@ -596,12 +596,16 @@
           </p>
           <div class="flex items-center justify-between gap-2 pt-0.5">
             <span class="text-[11px]" style="color: var(--text-secondary);">Модель режиссёра:</span>
-            <select id="geminiModelSelect" class="rounded-xl px-2.5 py-1 text-xs border outline-none"
+            <select id="geminiModelSelect" onchange="handleGeminiPresetChange(this.value)" class="rounded-xl px-2.5 py-1 text-xs border outline-none"
               style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);">
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Рекомендуется)</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="custom">Свой ID модели...</option>
             </select>
           </div>
+          <input id="geminiCustomModelInput" type="text" placeholder="Введи ID модели, например: gemini-3.8-flash"
+            class="w-full rounded-xl px-3 py-1.5 text-xs border outline-none"
+            style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-primary);" />
         </div>
 
         <!-- AnyModel -->
@@ -790,7 +794,14 @@
     let settings = {
       geminiKey: localStorage.getItem('sb_gemini_key') || '',
       anymodelKey: localStorage.getItem('sb_anymodel_key') || '',
-      geminiModel: localStorage.getItem('sb_gemini_model') || 'gemini-2.5-flash',
+      geminiModel: (() => {
+        const saved = localStorage.getItem('sb_gemini_model');
+        if (!saved || saved === 'gemini-2.5-pro') {
+          localStorage.setItem('sb_gemini_model', 'gemini-3.8-flash');
+          return 'gemini-3.8-flash';
+        }
+        return saved;
+      })(),
       darkTheme: localStorage.getItem('sb_soft_dark') === 'true',
 
       imageModel: localStorage.getItem('sb_def_img_model') || 'am/flux.2-klein-4b',
@@ -3159,10 +3170,31 @@ Return ONLY valid JSON:
      * 10. НАСТРОЙКИ API И ЗАПУСК ПРИЛОЖЕНИЯ
      * ============================================================================
      */
+    function handleGeminiPresetChange(val) {
+      const customInput = document.getElementById('geminiCustomModelInput');
+      if (!customInput) return;
+      if (val !== 'custom') {
+        customInput.value = val;
+      } else {
+        customInput.focus();
+      }
+    }
+
     function openSettingsModal() {
       document.getElementById('geminiKeyInput').value = settings.geminiKey;
       document.getElementById('anymodelKeyInput').value = settings.anymodelKey;
-      document.getElementById('geminiModelSelect').value = settings.geminiModel;
+
+      const selectEl = document.getElementById('geminiModelSelect');
+      const customInput = document.getElementById('geminiCustomModelInput');
+      const currentModel = settings.geminiModel || 'gemini-3.8-flash';
+
+      if (currentModel === 'gemini-3.8-flash' || currentModel === 'gemini-2.5-flash') {
+        selectEl.value = currentModel;
+      } else {
+        selectEl.value = 'custom';
+      }
+      if (customInput) customInput.value = currentModel;
+
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -3173,7 +3205,10 @@ Return ONLY valid JSON:
     async function saveApiSettings() {
       settings.geminiKey = document.getElementById('geminiKeyInput').value.trim();
       settings.anymodelKey = document.getElementById('anymodelKeyInput').value.trim();
-      settings.geminiModel = document.getElementById('geminiModelSelect').value;
+
+      const customVal = document.getElementById('geminiCustomModelInput')?.value.trim();
+      const selectVal = document.getElementById('geminiModelSelect').value;
+      settings.geminiModel = customVal || (selectVal !== 'custom' ? selectVal : 'gemini-3.8-flash');
 
       localStorage.setItem('sb_gemini_key', settings.geminiKey);
       localStorage.setItem('sb_anymodel_key', settings.anymodelKey);
@@ -3186,7 +3221,7 @@ Return ONLY valid JSON:
           syncCatalogFromAnymodel(true)
         ]);
       } else {
-        showToast('Ключ Gemini сохранён', 'success', 2000);
+        showToast(`Настройки сохранены (${settings.geminiModel})`, 'success', 2000);
       }
     }
 

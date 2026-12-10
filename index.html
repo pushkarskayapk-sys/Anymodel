@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Студия раскадровки мультфильмов</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Палитра Warm Linen (светлая по умолчанию) и мягкая студийная тёмная тема */
+    /* Палитра Warm Linen (светлая) и Warm Charcoal (тёмная по умолчанию) */
     :root {
       --bg-app: #f6f2ea;
       --bg-panel: #fffdf9;
@@ -30,22 +33,22 @@
     }
 
     html.dark {
-      --bg-app: #161914;
-      --bg-panel: #1c2019;
-      --bg-card: #22271f;
-      --bg-input: #181c16;
-      --bg-chip: #292f25;
+      --bg-app: #151714;
+      --bg-panel: #1b1e19;
+      --bg-card: #21251f;
+      --bg-input: #171a15;
+      --bg-chip: #282d25;
       --text-main: #ece8df;
-      --text-muted: #9ca396;
-      --border-soft: #363e31;
+      --text-muted: #989f92;
+      --border-soft: #32392e;
       --accent-primary: #2d5a43;
       --accent-primary-hover: #3a7356;
-      --accent-primary-text: #ece8df;
+      --accent-primary-text: #f3f1ec;
       --accent-terra: #c96a50;
-      --accent-gold-bg: #2a2417;
-      --accent-gold-border: #6e5826;
+      --accent-gold-bg: #272216;
+      --accent-gold-border: #634f22;
       --accent-gold-text: #e2b95b;
-      --canvas-dot: #31382c;
+      --canvas-dot: #2e342a;
     }
 
     * {
@@ -54,13 +57,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background-color: var(--bg-app);
-      color: var(--text-main);
+    html, body {
       margin: 0;
       padding: 0;
       height: 100dvh;
+      width: 100vw;
       overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
       user-select: none;
     }
 
@@ -70,13 +74,13 @@
 
     .canvas-grid {
       background-color: var(--bg-app);
-      background-image: radial-gradient(var(--canvas-dot) 1.25px, transparent 1.25px);
-      background-size: 20px 20px;
+      background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
     }
 
     ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+      width: 4px;
+      height: 4px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -95,88 +99,93 @@
     }
   </style>
 </head>
-<body class="flex flex-col h-full w-full">
+<body class="flex flex-col h-[100dvh] w-[100vw] overflow-hidden">
 
-  <!-- ВЕРХНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ -->
-  <header class="flex items-center justify-between gap-1.5 px-2.5 py-2 border-b shrink-0 z-30"
+  <!-- КОМПАКТНАЯ ВЕРХНЯЯ ШАПКА (высота 38px) -->
+  <header class="h-[38px] flex items-center justify-between gap-1 px-2 border-b shrink-0 z-30"
           style="background-color: var(--bg-panel); border-color: var(--border-soft);">
-    <!-- Левая группа: Проекты + Инструкции + Тема + Ключи -->
-    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <!-- Левая группа -->
+    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
       <button id="projectSwitcherBtn" type="button"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition active:scale-95 whitespace-nowrap"
+              class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] font-medium border transition active:scale-95 whitespace-nowrap"
               style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
         <span>📁</span>
-        <span id="currentProjectTitle" class="max-w-[115px] sm:max-w-[180px] truncate">Мой мультфильм</span>
-        <span class="opacity-70 text-[10px]">▾</span>
+        <span id="currentProjectTitle" class="max-w-[105px] sm:max-w-[165px] truncate">Мой мультфильм</span>
+        <span class="opacity-65 text-[9px]">▾</span>
       </button>
 
       <button id="openInstructionsBtn" type="button"
-              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition active:scale-95 whitespace-nowrap"
+              class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] font-medium border transition active:scale-95 whitespace-nowrap"
               style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
         <span>📌</span>
         <span>Инструкции</span>
-        <span id="headerLockDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="headerLockDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
       </button>
 
       <button id="themeToggleBtn" type="button" title="Сменить тему"
-              class="flex items-center justify-center w-8 h-8 rounded-xl text-xs border transition active:scale-95 shrink-0"
+              class="flex items-center justify-center w-[26px] h-[26px] rounded-lg text-[11.5px] border transition active:scale-95 shrink-0"
               style="background-color: var(--bg-card); border-color: var(--border-soft);">
-        ☀️
+        🌙
       </button>
 
       <button id="openSettingsBtn" type="button"
-              class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition active:scale-95 whitespace-nowrap"
+              class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] font-medium border transition active:scale-95 whitespace-nowrap"
               style="background-color: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-primary-text);">
         <span>🔑</span>
-        <span class="hidden sm:inline">Ключи API</span>
+        <span>Ключи</span>
       </button>
     </div>
 
-    <!-- Правая группа: Счётчик баланса AnyModel -->
-    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border shrink-0"
-         style="background-color: var(--accent-gold-bg); border-color: var(--accent-gold-border); color: var(--accent-gold-text);">
-      <div class="text-right leading-tight">
-        <div class="text-[9px] font-bold tracking-wider uppercase opacity-80">ОСТАТОК ANYMODEL</div>
-        <div id="headerBalanceText" class="text-[11px] font-semibold whitespace-nowrap">—</div>
+    <!-- Правая группа: Компактный баланс + кнопка полного экрана -->
+    <div class="flex items-center gap-1 shrink-0">
+      <div class="flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium"
+           style="background-color: var(--accent-gold-bg); border-color: var(--accent-gold-border); color: var(--accent-gold-text);">
+        <span id="headerBalanceText" class="whitespace-nowrap">—</span>
+        <button id="refreshBalanceBtn" type="button" title="Обновить баланс и каталог AnyModel"
+                class="hover:opacity-80 active:rotate-180 transition-transform duration-300 text-[10px] leading-none">
+          🔄
+        </button>
       </div>
-      <button id="refreshBalanceBtn" type="button" title="Обновить баланс и каталог AnyModel"
-              class="p-1.5 rounded-lg hover:opacity-80 active:rotate-180 transition-transform duration-300 text-xs">
-        🔄
+
+      <button id="fullscreenToggleBtn" type="button" title="На весь экран планшета"
+              class="flex items-center justify-center w-[26px] h-[26px] rounded-lg text-[12px] border transition active:scale-95 shrink-0"
+              style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
+        ⛶
       </button>
     </div>
   </header>
 
   <!-- ВЫПАДАЮЩЕЕ МЕНЮ ПРОЕКТОВ -->
-  <div id="projectDropdown" class="hidden fixed top-12 left-2.5 w-72 rounded-2xl border shadow-2xl p-2 z-50"
+  <div id="projectDropdown" class="hidden fixed top-[42px] left-2 w-64 rounded-xl border shadow-2xl p-1.5 z-50"
        style="background-color: var(--bg-panel); border-color: var(--border-soft);">
-    <div class="text-[11px] font-semibold px-2.5 py-1 opacity-70">Проекты мультфильмов</div>
-    <div id="projectListContainer" class="max-h-48 overflow-y-auto space-y-1 my-1"></div>
-    <div class="border-t my-1.5" style="border-color: var(--border-soft);"></div>
-    <div class="space-y-1 text-xs">
-      <button id="newProjectBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:opacity-80 flex items-center gap-2 font-medium"
+    <div class="text-[10.5px] font-semibold px-2 py-1 opacity-65">Проекты мультфильмов</div>
+    <div id="projectListContainer" class="max-h-44 overflow-y-auto space-y-1 my-1"></div>
+    <div class="border-t my-1" style="border-color: var(--border-soft);"></div>
+    <div class="space-y-1 text-[11.5px]">
+      <button id="newProjectBtn" type="button" class="w-full text-left px-2 py-1.5 rounded-lg hover:opacity-80 flex items-center gap-1.5 font-medium"
               style="background-color: var(--bg-card);">
         <span>➕</span><span>Новый чистый проект</span>
       </button>
-      <button id="duplicateProjectBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:opacity-80 flex items-center gap-2"
+      <button id="duplicateProjectBtn" type="button" class="w-full text-left px-2 py-1.5 rounded-lg hover:opacity-80 flex items-center gap-1.5"
               style="background-color: var(--bg-card);">
-        <span>📋</span><span>Дублировать текущий (без сцен)</span>
+        <span>📋</span><span>Дублировать (без сцен)</span>
       </button>
-      <button id="renameProjectBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:opacity-80 flex items-center gap-2"
+      <button id="renameProjectBtn" type="button" class="w-full text-left px-2 py-1.5 rounded-lg hover:opacity-80 flex items-center gap-1.5"
               style="background-color: var(--bg-card);">
-        <span>✏️</span><span>Переименовать проект</span>
+        <span>✏️</span><span>Переименовать</span>
       </button>
       <div class="grid grid-cols-2 gap-1 pt-0.5">
-        <button id="exportProjectBtn" type="button" class="px-2 py-2 rounded-xl hover:opacity-80 flex items-center justify-center gap-1 border"
+        <button id="exportProjectBtn" type="button" class="px-2 py-1.5 rounded-lg hover:opacity-80 flex items-center justify-center gap-1 border text-[11px]"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <span>💾</span><span>Экспорт .json</span>
+          <span>💾</span><span>Экспорт</span>
         </button>
-        <label class="px-2 py-2 rounded-xl hover:opacity-80 flex items-center justify-center gap-1 border cursor-pointer"
+        <label class="px-2 py-1.5 rounded-lg hover:opacity-80 flex items-center justify-center gap-1 border text-[11px] cursor-pointer"
                style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <span>📂</span><span>Импорт .json</span>
+          <span>📂</span><span>Импорт</span>
           <input id="importProjectInput" type="file" accept=".json,application/json" class="hidden" />
         </label>
       </div>
-      <button id="deleteProjectBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:opacity-80 flex items-center gap-2 text-red-500">
+      <button id="deleteProjectBtn" type="button" class="w-full text-left px-2 py-1.5 rounded-lg hover:opacity-80 flex items-center gap-1.5 text-red-400">
         <span>🗑️</span><span>Удалить проект</span>
       </button>
     </div>
@@ -185,96 +194,97 @@
   <!-- ОСНОВНАЯ SPLIT-SCREEN ОБЛАСТЬ -->
   <main class="flex-1 flex flex-row min-h-0 w-full overflow-hidden">
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ: ЧАТ-РЕЖИССЁР -->
-    <section id="chatPane" class="w-[46%] sm:w-[40%] md:w-[36%] max-w-[460px] min-w-[165px] flex flex-col border-r shrink-0 h-full"
+    <!-- ЛЕВАЯ ПАНЕЛЬ: КОМПАКТНЫЙ ЧАТ-РЕЖИССЁР -->
+    <section id="chatPane" class="w-[46%] sm:w-[320px] md:w-[330px] max-w-[380px] min-w-[160px] flex flex-col border-r shrink-0 h-full"
              style="background-color: var(--bg-panel); border-color: var(--border-soft);">
 
       <!-- Лента сообщений -->
-      <div id="chatMessages" class="flex-1 overflow-y-auto p-2.5 space-y-2.5 text-xs leading-relaxed"></div>
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-[12px] leading-[1.4]"></div>
 
       <!-- Индикатор работы режиссёра -->
-      <div id="chatThinkingIndicator" class="hidden px-3 py-1.5 text-[11px] flex items-center gap-2 border-t"
+      <div id="chatThinkingIndicator" class="hidden px-2.5 py-1 text-[10.5px] flex items-center gap-1.5 border-t"
            style="border-color: var(--border-soft); color: var(--text-muted);">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-        <span id="chatThinkingText">Режиссёр готовит сцену...</span>
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+        <span>Режиссёр готовит сцену...</span>
       </div>
 
       <!-- Нижняя панель управления чатом -->
-      <div class="p-2 border-t space-y-1.5 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
+      <div class="p-1.5 border-t space-y-1 shrink-0" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
 
-        <!-- Выбор фото-модели -->
-        <div class="relative">
-          <select id="photoModelSelect"
-                  class="w-full px-2.5 py-1.5 rounded-xl text-[11px] font-medium border outline-none appearance-none pr-6 truncate"
-                  style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
-          </select>
-          <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-70">▾</span>
+        <!-- Селекторы Фото и Видео в ОДНУ СТРОКУ (2 колонки по 50%) -->
+        <div class="grid grid-cols-2 gap-1">
+          <div class="relative min-w-0">
+            <select id="photoModelSelect"
+                    class="w-full h-[28px] px-1.5 pr-4 rounded-lg text-[11px] font-medium border outline-none appearance-none truncate"
+                    style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
+            </select>
+            <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none opacity-65">▾</span>
+          </div>
+
+          <div class="relative min-w-0">
+            <select id="videoModelSelect"
+                    class="w-full h-[28px] px-1.5 pr-4 rounded-lg text-[11px] font-medium border outline-none appearance-none truncate"
+                    style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
+            </select>
+            <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] pointer-events-none opacity-65">▾</span>
+          </div>
         </div>
 
-        <!-- Выбор видео-модели -->
-        <div class="relative">
-          <select id="videoModelSelect"
-                  class="w-full px-2.5 py-1.5 rounded-xl text-[11px] font-medium border outline-none appearance-none pr-6 truncate"
-                  style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">
-          </select>
-          <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-70">▾</span>
-        </div>
-
-        <!-- Переключатели "В кадре:" -->
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-          <span class="text-[10px] font-semibold shrink-0 px-1.5 py-0.5 rounded-lg"
+        <!-- Тонкая однострочная лента "В кадре:" (высота 22px) -->
+        <div class="h-[22px] flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <span class="text-[10px] font-semibold shrink-0 px-1.5 h-[20px] flex items-center rounded-md"
                 style="background-color: var(--accent-gold-bg); color: var(--accent-gold-text);">🔒 В кадре:</span>
           <div id="inFrameChips" class="flex items-center gap-1"></div>
         </div>
 
-        <!-- Кнопки быстрых команд -->
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <!-- Компактные быстрые команды (высота 22px) -->
+        <div class="h-[22px] flex items-center gap-1 overflow-x-auto no-scrollbar">
           <button type="button" data-quick="Напиши английские промпты кадра и движения для всех сцен на холсте по тексту из вкладки Сюжет"
-                  class="quick-cmd-btn px-2 py-1 rounded-lg text-[10px] font-medium border whitespace-nowrap active:scale-95 transition"
+                  class="quick-cmd-btn h-[22px] px-1.5 rounded-md text-[10.5px] font-medium border whitespace-nowrap active:scale-95 transition flex items-center"
                   style="background-color: var(--bg-card); border-color: var(--border-soft);">
             📖 Промпты по сюжету
           </button>
           <button type="button" data-quick="Нарисуй сцену 1"
-                  class="quick-cmd-btn px-2 py-1 rounded-lg text-[10px] font-medium border whitespace-nowrap active:scale-95 transition"
+                  class="quick-cmd-btn h-[22px] px-1.5 rounded-md text-[10.5px] font-medium border whitespace-nowrap active:scale-95 transition flex items-center"
                   style="background-color: var(--bg-card); border-color: var(--border-soft);">
-            🎨 Нарисовать сцену 1
+            🎨 Кадр
           </button>
           <button type="button" data-quick="Оживи сцену 1"
-                  class="quick-cmd-btn px-2 py-1 rounded-lg text-[10px] font-medium border whitespace-nowrap active:scale-95 transition"
+                  class="quick-cmd-btn h-[22px] px-1.5 rounded-md text-[10.5px] font-medium border whitespace-nowrap active:scale-95 transition flex items-center"
                   style="background-color: var(--bg-card); border-color: var(--border-soft);">
-            🎬 Оживить сцену 1
+            🎬 Видео
           </button>
           <button type="button" data-quick="Продолжи сцену 1 в сцену 2"
-                  class="quick-cmd-btn px-2 py-1 rounded-lg text-[10px] font-medium border whitespace-nowrap active:scale-95 transition"
+                  class="quick-cmd-btn h-[22px] px-1.5 rounded-md text-[10.5px] font-medium border whitespace-nowrap active:scale-95 transition flex items-center"
                   style="background-color: var(--bg-card); border-color: var(--border-soft);">
             ⏭️ Продолжить
           </button>
         </div>
 
-        <!-- Превью прикреплённого референса -->
-        <div id="chatAttachmentPreview" class="hidden items-center justify-between px-2 py-1 rounded-xl border text-[11px]"
+        <!-- Превью прикреплённого фото -->
+        <div id="chatAttachmentPreview" class="hidden items-center justify-between px-2 py-0.5 rounded-lg border text-[10.5px]"
              style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <div class="flex items-center gap-2 truncate">
-            <img id="chatAttachmentThumb" src="" alt="" class="w-7 h-7 rounded object-cover" />
+          <div class="flex items-center gap-1.5 truncate">
+            <img id="chatAttachmentThumb" src="" alt="" class="w-5 h-5 rounded object-cover" />
             <span class="truncate">Фото прикреплено</span>
           </div>
-          <button id="removeChatAttachmentBtn" type="button" class="text-red-500 px-1.5 font-bold">×</button>
+          <button id="removeChatAttachmentBtn" type="button" class="text-red-400 px-1 font-bold">×</button>
         </div>
 
-        <!-- Поле ввода -->
-        <div class="flex items-end gap-1.5 p-1.5 rounded-2xl border"
+        <!-- Компактное поле ввода (min-height 32px, max-height 76px) -->
+        <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-xl border min-h-[32px]"
              style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <label title="Прикрепить фото к сообщению"
-                 class="w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer hover:opacity-80 shrink-0 text-sm"
+          <label title="Прикрепить фото"
+                 class="w-6 h-6 rounded-lg flex items-center justify-center cursor-pointer hover:opacity-80 shrink-0 text-[12px]"
                  style="background-color: var(--bg-chip);">
             📎
             <input id="chatAttachInput" type="file" accept="image/*" class="hidden" />
           </label>
-          <textarea id="chatInput" rows="1" placeholder="Напиши сцену или команду..."
-                    class="flex-1 bg-transparent text-xs outline-none resize-none max-h-24 py-1.5 leading-snug"
+          <textarea id="chatInput" rows="1" placeholder="Сцена или команда..."
+                    class="flex-1 bg-transparent text-[12px] outline-none resize-none max-h-[76px] py-1 leading-tight"
                     style="color: var(--text-main);"></textarea>
           <button id="sendChatBtn" type="button"
-                  class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold transition active:scale-95"
+                  class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-[11px] font-bold transition active:scale-95"
                   style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
             ➤
           </button>
@@ -285,261 +295,259 @@
     <!-- ПРАВАЯ ПАНЕЛЬ: ХОЛСТ СЦЕН -->
     <section id="canvasPane" class="flex-1 relative canvas-grid overflow-hidden h-full">
 
-      <!-- Мини-индикатор баланса в углу холста -->
-      <div class="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full border text-[11px] font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-sm"
-           style="background-color: var(--bg-panel); border-color: var(--border-soft);">
-        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-        <span style="color: var(--text-muted);">Остаток:</span>
-        <span id="canvasBalanceMini" class="font-semibold" style="color: var(--accent-gold-text);">—</span>
+      <!-- Прокручиваемая область с компактными карточками 240px -->
+      <div id="canvasViewport" class="w-full h-full overflow-auto p-3 pb-14">
+        <div id="scenesGrid" class="flex flex-wrap gap-2.5 items-start origin-top-left transition-transform duration-150"></div>
       </div>
 
-      <!-- Прокручиваемая область с карточками -->
-      <div id="canvasViewport" class="w-full h-full overflow-auto p-4 pt-12 pb-20">
-        <div id="scenesGrid" class="flex flex-wrap gap-4 items-start origin-top-left transition-transform duration-150"></div>
-      </div>
-
-      <!-- Нижняя панель инструментов холста -->
-      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 p-1.5 rounded-2xl border shadow-xl max-w-[96%] overflow-x-auto no-scrollbar"
+      <!-- Тонкая плавающая капсула управления холстом (высота 30px) -->
+      <div class="h-[30px] absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 px-1.5 rounded-full border shadow-lg max-w-[96%] overflow-x-auto no-scrollbar"
            style="background-color: var(--bg-panel); border-color: var(--border-soft);">
-        <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0"
+        <button id="zoomOutBtn" type="button" class="w-5 h-5 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">−</button>
-        <span id="zoomLabel" class="px-1.5 text-[11px] font-semibold tabular-nums shrink-0">100%</span>
-        <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-xl border text-xs font-bold flex items-center justify-center shrink-0"
+        <span id="zoomLabel" class="px-1 text-[10.5px] font-semibold tabular-nums shrink-0">100%</span>
+        <button id="zoomInBtn" type="button" class="w-5 h-5 rounded-full border text-[11px] font-bold flex items-center justify-center shrink-0"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">+</button>
 
-        <button id="fitCanvasBtn" type="button" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-medium whitespace-nowrap shrink-0"
+        <button id="fitCanvasBtn" type="button" class="h-[22px] px-2 rounded-full border text-[10.5px] font-medium whitespace-nowrap shrink-0"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          Уместить всё
+          Уместить
         </button>
 
-        <button id="addSceneBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap shrink-0"
+        <button id="addSceneBtn" type="button" class="h-[22px] px-2 rounded-full text-[10.5px] font-semibold whitespace-nowrap shrink-0"
                 style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
           + Сцена
         </button>
 
-        <label class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
+        <label class="h-[22px] px-2 rounded-full border text-[10.5px] font-semibold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1"
                style="background-color: var(--accent-gold-bg); border-color: var(--accent-gold-border); color: var(--accent-gold-text);">
-          <span>📂 Кадры пачкой</span>
+          <span>📂 Пачкой</span>
           <input id="batchFramesInput" type="file" multiple accept="image/*" class="hidden" />
         </label>
+
+        <button id="downloadAllBtn" type="button" title="Скачать все готовые кадры и видео"
+                class="h-[22px] px-2 rounded-full border text-[10.5px] font-medium whitespace-nowrap shrink-0"
+                style="background-color: var(--bg-card); border-color: var(--border-soft);">
+          💾 Всё
+        </button>
       </div>
     </section>
   </main>
 
   <!-- МОДАЛЬНОЕ ОКНО: ИНСТРУКЦИИ ПРОЕКТА -->
-  <div id="instructionsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
-    <div class="w-full max-w-2xl max-h-[90dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden"
+  <div id="instructionsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-xl max-h-[90dvh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden"
          style="background-color: var(--bg-panel); border-color: var(--border-soft);">
 
       <!-- Заголовок -->
-      <div class="flex items-center justify-between px-4 py-3 border-b shrink-0" style="border-color: var(--border-soft);">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b shrink-0" style="border-color: var(--border-soft);">
         <div class="flex items-center gap-2">
-          <h2 class="text-sm sm:text-base font-bold">Инструкции проекта</h2>
+          <h2 class="text-xs sm:text-sm font-bold">Инструкции проекта</h2>
           <button id="toggleLockBadgeBtn" type="button"
-                  class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition"
+                  class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold border transition"
                   style="background-color: var(--bg-card); border-color: var(--accent-primary); color: var(--text-main);">
             🔒 Зафиксировано
           </button>
         </div>
         <button id="closeInstructionsBtn" type="button"
-                class="w-8 h-8 rounded-xl border flex items-center justify-center text-base font-bold"
+                class="w-7 h-7 rounded-lg border flex items-center justify-center text-sm font-bold"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">×</button>
       </div>
 
       <!-- 4 вкладки -->
-      <div class="flex items-center gap-1.5 px-4 py-2.5 border-b overflow-x-auto no-scrollbar shrink-0"
+      <div class="flex items-center gap-1 px-3.5 py-2 border-b overflow-x-auto no-scrollbar shrink-0"
            style="border-color: var(--border-soft); background-color: var(--bg-input);">
-        <button type="button" data-tab="story" class="instr-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition">
+        <button type="button" data-tab="story" class="instr-tab-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold border whitespace-nowrap transition">
           📖 Сюжет
         </button>
-        <button type="button" data-tab="style" class="instr-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition">
+        <button type="button" data-tab="style" class="instr-tab-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold border whitespace-nowrap transition">
           🎨 Стилистика
         </button>
-        <button type="button" data-tab="heroes" class="instr-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition">
+        <button type="button" data-tab="heroes" class="instr-tab-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold border whitespace-nowrap transition">
           🦊 Герои
         </button>
-        <button type="button" data-tab="locations" class="instr-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition">
+        <button type="button" data-tab="locations" class="instr-tab-btn px-2.5 py-1 rounded-lg text-[11.5px] font-semibold border whitespace-nowrap transition">
           🌲🏠 Локации
         </button>
       </div>
 
       <!-- Содержимое вкладок -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
 
         <!-- ВКЛАДКА 1: СЮЖЕТ -->
-        <div id="tabPanel-story" class="instr-tab-panel space-y-3">
+        <div id="tabPanel-story" class="instr-tab-panel space-y-2.5">
           <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
-            Вставь сюда текст сказки или сценария. Режиссёр использует его для связности между кадрами, разбивая действие по 5 секунд на сцену.
+            Вставь текст сказки или сценария. Режиссёр использует его как общий контекст, разбивая действие по 5 секунд на сцену.
           </p>
-          <textarea id="storyTextarea" rows="9"
+          <textarea id="storyTextarea" rows="8"
                     placeholder="Например:&#10;1. Утро на лесной реке. Две девочки плывут в деревянной лодке вместе с рыжим лисёнком...&#10;2. Лодка причаливает к песчаному берегу у старых сосен..."
-                    class="w-full p-3 rounded-2xl border text-xs outline-none leading-relaxed"
+                    class="w-full p-2.5 rounded-xl border text-xs outline-none leading-relaxed"
                     style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);"></textarea>
           <button id="splitStoryBtn" type="button"
-                  class="w-full py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-[0.99]"
+                  class="w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
                   style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
             <span>✨ Разбить сюжет на сцены</span>
           </button>
         </div>
 
         <!-- ВКЛАДКА 2: СТИЛИСТИКА -->
-        <div id="tabPanel-style" class="instr-tab-panel hidden space-y-3">
+        <div id="tabPanel-style" class="instr-tab-panel hidden space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
-              Картинки используются <b>только как образец рисовки, света и палитры</b> — сами картинки НЕ подкладываются фоном в кадры.
+              Картинки используются <b>только как образец рисовки, света и палитры</b> — фоном в кадры они не подкладываются.
             </p>
-            <label class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold whitespace-nowrap cursor-pointer shrink-0"
+            <label class="px-2 py-1 rounded-lg border text-[11px] font-semibold whitespace-nowrap cursor-pointer shrink-0"
                    style="background-color: var(--bg-card); border-color: var(--border-soft);">
               + Фото
               <input id="moodboardUploadInput" type="file" multiple accept="image/*" class="hidden" />
             </label>
           </div>
 
-          <div id="moodboardGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <div id="moodboardGrid" class="grid grid-cols-3 gap-2"></div>
 
           <button id="analyzeStyleBtn" type="button"
-                  class="w-full py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2 border transition active:scale-[0.99]"
+                  class="w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition active:scale-[0.99]"
                   style="background-color: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-primary-text);">
             <span>✨ Считать стиль с картинок</span>
           </button>
 
-          <div class="space-y-1.5 pt-1">
-            <label for="styleDescriptionTextarea" class="block text-xs font-semibold">
+          <div class="space-y-1 pt-0.5">
+            <label for="styleDescriptionTextarea" class="block text-[11px] font-semibold">
               Описание стиля (можно вписать или поправить вручную)
             </label>
-            <textarea id="styleDescriptionTextarea" rows="4"
+            <textarea id="styleDescriptionTextarea" rows="3"
                       placeholder="Например: Мягкая акварельная иллюстрация на текстурной бумаге, тёплый рассеянный свет, книжная сказка..."
-                      class="w-full p-3 rounded-2xl border text-xs outline-none leading-relaxed"
+                      class="w-full p-2.5 rounded-xl border text-xs outline-none leading-relaxed"
                       style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);"></textarea>
           </div>
         </div>
 
         <!-- ВКЛАДКА 3: ГЕРОИ -->
-        <div id="tabPanel-heroes" class="instr-tab-panel hidden space-y-3">
+        <div id="tabPanel-heroes" class="instr-tab-panel hidden space-y-2.5">
           <div class="flex items-center justify-between">
-            <p class="text-[11px]" style="color: var(--text-muted);">Добавь персонажей: их внешность и фото будут удерживаться в кадре.</p>
+            <p class="text-[11px]" style="color: var(--text-muted);">Персонажи, чья внешность и фото удерживаются в кадре.</p>
             <button id="addHeroBtn" type="button"
-                    class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0"
                     style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
-              + Добавить героя
+              + Герой
             </button>
           </div>
-          <div id="heroesListContainer" class="space-y-3"></div>
+          <div id="heroesListContainer" class="space-y-2"></div>
         </div>
 
         <!-- ВКЛАДКА 4: ЛОКАЦИИ -->
-        <div id="tabPanel-locations" class="instr-tab-panel hidden space-y-3">
+        <div id="tabPanel-locations" class="instr-tab-panel hidden space-y-2.5">
           <div class="flex items-center justify-between">
-            <p class="text-[11px]" style="color: var(--text-muted);">Выбери «🌲 Атмосфера» для природы или «🏠 Точная постройка» для домов.</p>
+            <p class="text-[11px]" style="color: var(--text-muted);">«🌲 Атмосфера» для природы или «🏠 Точная постройка» для домов.</p>
             <button id="addLocationBtn" type="button"
-                    class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0"
                     style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
-              + Добавить локацию
+              + Локация
             </button>
           </div>
-          <div id="locationsListContainer" class="space-y-3"></div>
+          <div id="locationsListContainer" class="space-y-2"></div>
         </div>
 
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: КЛЮЧИ API И НАСТРОЙКИ -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="w-full max-w-md max-h-[90dvh] rounded-3xl border shadow-2xl flex flex-col overflow-hidden"
+  <!-- МОДАЛЬНОЕ ОКНО: КЛЮЧИ API И РЕЖИМ ЧАТА -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5">
+    <div class="w-full max-w-md max-h-[90dvh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden"
          style="background-color: var(--bg-panel); border-color: var(--border-soft);">
 
-      <div class="flex items-center justify-between px-4 py-3 border-b shrink-0" style="border-color: var(--border-soft);">
-        <h2 class="text-sm sm:text-base font-bold">🔑 Ключи API и режим чата</h2>
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b shrink-0" style="border-color: var(--border-soft);">
+        <h2 class="text-xs sm:text-sm font-bold">🔑 Ключи API и режим чата</h2>
         <button id="closeSettingsBtn" type="button"
-                class="w-8 h-8 rounded-xl border flex items-center justify-center text-base font-bold"
+                class="w-7 h-7 rounded-lg border flex items-center justify-center text-sm font-bold"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">×</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
 
         <!-- Переключатель мозга чата и анализа картинок -->
-        <div class="p-3 rounded-2xl border space-y-2.5" style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <div class="font-bold text-xs">Источник мозга чата и анализа картинок</div>
+        <div class="p-2.5 rounded-xl border space-y-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+          <div class="font-bold text-[11.5px]">Источник мозга чата и анализа картинок</div>
 
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition"
+          <label class="flex items-start gap-2 p-2 rounded-lg border cursor-pointer transition"
                  style="background-color: var(--bg-input); border-color: var(--border-soft);">
             <input type="radio" name="directorProvider" value="anymodel" class="mt-0.5 accent-emerald-600" />
             <div class="space-y-0.5">
-              <div class="font-semibold text-xs">Через AnyModel (работает в РФ без VPN)</div>
-              <div class="text-[11px] leading-snug" style="color: var(--text-muted);">
-                Использует твой ключ AnyModel и модель Gemini внутри шлюза. Работает без VPN и тратит доли копейки за запрос.
+              <div class="font-semibold text-[11.5px]">Через AnyModel (работает без VPN)</div>
+              <div class="text-[10.5px] leading-snug" style="color: var(--text-muted);">
+                Использует твой ключ AnyModel и модель Gemini внутри шлюза. Работает напрямую из РФ без VPN.
               </div>
             </div>
           </label>
 
-          <div class="pl-2 space-y-1">
-            <label class="block text-[11px] font-medium" style="color: var(--text-muted);">Мультимодальная модель в AnyModel:</label>
-            <div class="flex gap-1.5">
+          <div class="pl-1 space-y-1">
+            <label class="block text-[10.5px] font-medium" style="color: var(--text-muted);">Модель для чата и анализа в AnyModel:</label>
+            <div class="flex gap-1">
               <select id="anymodelTextPresetSelect"
-                      class="px-2 py-2 rounded-xl border text-xs outline-none"
+                      class="px-2 py-1.5 rounded-lg border text-[11px] outline-none"
                       style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);">
                 <option value="google/gemini-2.5-flash">google/gemini-2.5-flash</option>
-                <option value="google/gemini-3-flash">google/gemini-3-flash</option>
+                <option value="google/gemini-3-flash-preview">google/gemini-3-flash-preview</option>
                 <option value="deepseek/deepseek-chat">deepseek/deepseek-chat</option>
                 <option value="custom">Свой ID...</option>
               </select>
               <input id="anymodelTextModelInput" type="text" placeholder="google/gemini-2.5-flash"
-                     class="flex-1 px-2.5 py-2 rounded-xl border text-xs outline-none min-w-0"
+                     class="flex-1 px-2 py-1.5 rounded-lg border text-[11px] outline-none min-w-0"
                      style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
             </div>
           </div>
 
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition"
+          <label class="flex items-start gap-2 p-2 rounded-lg border cursor-pointer transition"
                  style="background-color: var(--bg-input); border-color: var(--border-soft);">
             <input type="radio" name="directorProvider" value="google" class="mt-0.5 accent-emerald-600" />
             <div class="space-y-0.5">
-              <div class="font-semibold text-xs">Напрямую через Google AI Studio (нужен VPN США)</div>
-              <div class="text-[11px] leading-snug" style="color: var(--text-muted);">
-                Бесплатно по ключу AI Studio, но работает только при включённом VPN с сервером США.
+              <div class="font-semibold text-[11.5px]">Напрямую через Google AI Studio (нужен VPN США)</div>
+              <div class="text-[10.5px] leading-snug" style="color: var(--text-muted);">
+                Бесплатно по ключу AI Studio, но работает только с сервером VPN США.
               </div>
             </div>
           </label>
         </div>
 
         <!-- Ключ AnyModel -->
-        <div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+        <div class="p-2.5 rounded-xl border space-y-1.5" style="background-color: var(--bg-card); border-color: var(--border-soft);">
           <div class="flex items-center justify-between">
-            <label for="anymodelKeyInput" class="font-bold" style="color: var(--accent-terra);">AnyModel API Key</label>
-            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+            <label for="anymodelKeyInput" class="font-bold text-[11.5px]" style="color: var(--accent-terra);">AnyModel API Key</label>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold"
                   style="background-color: var(--accent-gold-bg); color: var(--accent-gold-text);">Основной</span>
           </div>
           <input id="anymodelKeyInput" type="password" placeholder="sk-..."
-                 class="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                 class="w-full px-2.5 py-1.5 rounded-lg border text-xs outline-none"
                  style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
-          <p class="text-[11px] leading-snug" style="color: var(--text-muted);">
+          <p class="text-[10.5px] leading-snug" style="color: var(--text-muted);">
             Где взять: кабинет <b>anymodel.org</b> → левое меню <b>API-ключи</b> → создать новый ключ.
           </p>
         </div>
 
         <!-- Ключ Google Gemini -->
-        <div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+        <div class="p-2.5 rounded-xl border space-y-1.5" style="background-color: var(--bg-card); border-color: var(--border-soft);">
           <div class="flex items-center justify-between">
-            <label for="geminiKeyInput" class="font-bold text-emerald-600">Google Gemini API Key</label>
-            <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold"
+            <label for="geminiKeyInput" class="font-bold text-[11.5px] text-emerald-500">Google Gemini API Key</label>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold"
                   style="background-color: var(--bg-chip); color: var(--text-muted);">Для режима Google</span>
           </div>
           <input id="geminiKeyInput" type="password" placeholder="AIza..."
-                 class="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                 class="w-full px-2.5 py-1.5 rounded-lg border text-xs outline-none"
                  style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
 
-          <div class="pt-1 space-y-1.5">
-            <label class="block text-[11px]" style="color: var(--text-muted);">Модель Google AI Studio (выбор или свой ID):</label>
-            <div class="flex gap-1.5">
+          <div class="pt-0.5 space-y-1">
+            <label class="block text-[10.5px]" style="color: var(--text-muted);">Модель Google AI Studio:</label>
+            <div class="flex gap-1">
               <select id="googleModelPresetSelect"
-                      class="px-2.5 py-2 rounded-xl border text-xs outline-none"
+                      class="px-2 py-1.5 rounded-lg border text-[11px] outline-none"
                       style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);">
                 <option value="gemini-3.8-flash">gemini-3.8-flash</option>
                 <option value="gemini-2.5-flash">gemini-2.5-flash</option>
                 <option value="custom">Свой ID...</option>
               </select>
               <input id="googleModelCustomInput" type="text" placeholder="gemini-3.8-flash"
-                     class="flex-1 px-2.5 py-2 rounded-xl border text-xs outline-none min-w-0"
+                     class="flex-1 px-2 py-1.5 rounded-lg border text-[11px] outline-none min-w-0"
                      style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
             </div>
           </div>
@@ -547,9 +555,9 @@
 
       </div>
 
-      <div class="p-3 border-t shrink-0" style="border-color: var(--border-soft);">
+      <div class="p-2.5 border-t shrink-0" style="border-color: var(--border-soft);">
         <button id="saveSettingsBtn" type="button"
-                class="w-full py-2.5 rounded-2xl text-xs font-bold transition active:scale-[0.99]"
+                class="w-full py-2 rounded-xl text-xs font-bold transition active:scale-[0.99]"
                 style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
           Сохранить и обновить каталог
         </button>
@@ -557,26 +565,33 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА КАДРА КРУПНО -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-3">
+    <button id="closeLightboxBtn" type="button"
+            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/15 text-white text-base font-bold flex items-center justify-center">×</button>
+    <div id="lightboxContent" class="max-w-4xl max-h-[88dvh] flex items-center justify-center"></div>
+  </div>
+
   <!-- КАСТОМНОЕ ДИАЛОГОВОЕ ОКНО (ВМЕСТО ALERT/PROMPT/CONFIRM) -->
-  <div id="customDialogModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl border p-4 space-y-3 shadow-2xl"
+  <div id="customDialogModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="w-full max-w-xs rounded-2xl border p-3.5 space-y-2.5 shadow-2xl"
          style="background-color: var(--bg-panel); border-color: var(--border-soft);">
-      <h3 id="customDialogTitle" class="text-sm font-bold"></h3>
-      <p id="customDialogDesc" class="text-xs leading-relaxed hidden" style="color: var(--text-muted);"></p>
+      <h3 id="customDialogTitle" class="text-xs font-bold"></h3>
+      <p id="customDialogDesc" class="text-[11px] leading-relaxed hidden" style="color: var(--text-muted);"></p>
       <input id="customDialogInput" type="text"
-             class="w-full px-3 py-2 rounded-xl border text-xs outline-none hidden"
+             class="w-full px-2.5 py-1.5 rounded-lg border text-xs outline-none hidden"
              style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="customDialogCancelBtn" type="button" class="px-3 py-1.5 rounded-xl border text-xs font-medium"
+      <div class="flex justify-end gap-1.5 pt-0.5">
+        <button id="customDialogCancelBtn" type="button" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium"
                 style="background-color: var(--bg-card); border-color: var(--border-soft);">Отмена</button>
-        <button id="customDialogOkBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold"
+        <button id="customDialogOkBtn" type="button" class="px-3 py-1 rounded-lg text-[11px] font-semibold"
                 style="background-color: var(--accent-primary); color: var(--accent-primary-text);">Готово</button>
       </div>
     </div>
   </div>
 
-  <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ С ПОДРОБНОЙ ДИАГНОСТИКОЙ -->
-  <div id="toastContainer" class="fixed top-14 right-3 z-50 flex flex-col gap-2 max-w-[330px] pointer-events-none"></div>
+  <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ -->
+  <div id="toastContainer" class="fixed top-[44px] right-2.5 z-50 flex flex-col gap-1.5 max-w-[300px] pointer-events-none"></div>
 
   <script>
     /**
@@ -589,6 +604,13 @@
     const STORE_PROJECTS = 'projects';
     const TOKENS_PER_USD = 20000000;
     const USD_TO_RUB = 84;
+
+    // Список базовых доменов AnyModel для автоматического подбора без CORS-ошибок
+    const ANYMODEL_BASE_URLS = [
+      'https://anymodel.org/api/v1',
+      'https://api.anymodel.org/v1'
+    ];
+    let resolvedAnymodelBaseUrl = localStorage.getItem('sb_anymodel_base_url') || '';
 
     const BUILTIN_PHOTO_MODELS = [
       { id: 'am/flux.2-klein-4b', name: 'FLUX.2 Klein 4B', priceTokens: 0, supportsRef: false },
@@ -610,17 +632,49 @@
     let canvasZoom = 1;
     let attachedChatImage = null;
 
-    // Безопасная обрезка пробелов у ключей
     function cleanKey(val) {
       return String(val || '').trim();
     }
 
+    // Автоматический поиск ранее сохранённых API-ключей во всех возможных полях localStorage
+    function recoverSavedApiKeys() {
+      let amKey = cleanKey(
+        localStorage.getItem('sb_anymodel_key') ||
+        localStorage.getItem('anymodel_api_key') ||
+        localStorage.getItem('anymodelKey')
+      );
+      let gemKey = cleanKey(
+        localStorage.getItem('sb_gemini_key') ||
+        localStorage.getItem('gemini_api_key') ||
+        localStorage.getItem('geminiKey')
+      );
+
+      const jsonContainers = ['am_studio_keys', 'studio_settings', 'storyboard_settings', 'api_keys'];
+      for (const storageKey of jsonContainers) {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) continue;
+          const obj = JSON.parse(raw);
+          if (!amKey) amKey = cleanKey(obj.anymodelKey || obj.anymodel_api_key || obj.anymodel || obj.amKey);
+          if (!gemKey) gemKey = cleanKey(obj.geminiKey || obj.gemini_api_key || obj.gemini || obj.googleKey);
+        } catch {
+          // Игнорируем невалидный JSON
+        }
+      }
+
+      if (amKey) localStorage.setItem('sb_anymodel_key', amKey);
+      if (gemKey) localStorage.setItem('sb_gemini_key', gemKey);
+      return { amKey, gemKey };
+    }
+
+    const recoveredKeys = recoverSavedApiKeys();
+
     const appSettings = {
-      theme: localStorage.getItem('sb_theme') || 'light',
+      theme: localStorage.getItem('sb_theme') || 'dark',
       directorProvider: localStorage.getItem('sb_director_provider') || 'anymodel',
-      anymodelKey: cleanKey(localStorage.getItem('sb_anymodel_key') || localStorage.getItem('anymodel_api_key')),
+      anymodelKey: recoveredKeys.amKey,
       anymodelTextModel: cleanKey(localStorage.getItem('sb_anymodel_text_model')) || 'google/gemini-2.5-flash',
-      geminiKey: cleanKey(localStorage.getItem('sb_gemini_key') || localStorage.getItem('gemini_api_key')),
+      geminiKey: recoveredKeys.gemKey,
       googleModel: cleanKey(localStorage.getItem('sb_google_model')) || 'gemini-3.8-flash',
       selectedPhotoModel: localStorage.getItem('sb_photo_model') || 'am/flux.2-klein-4b',
       selectedVideoModel: localStorage.getItem('sb_video_model') || 'xai/grok-imagine-video',
@@ -633,10 +687,10 @@
      * УВЕДОМЛЕНИЯ, ДИАЛОГИ И ОБРАБОТКА ИЗОБРАЖЕНИЙ
      * ============================================================================
      */
-    function showToast(message, isError = false, duration = 5500) {
+    function showToast(message, isError = false, duration = 5000) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-3.5 py-2.5 rounded-2xl border text-xs leading-snug shadow-xl transition-all duration-300 break-words';
+      el.className = 'pointer-events-auto px-3 py-2 rounded-xl border text-[11px] leading-snug shadow-xl transition-all duration-300 break-words';
       el.style.backgroundColor = 'var(--bg-panel)';
       el.style.borderColor = isError ? 'var(--accent-terra)' : 'var(--accent-primary)';
       el.style.color = 'var(--text-main)';
@@ -720,7 +774,6 @@
       });
     }
 
-    // Сжатие dataUrl до 800px перед отправкой в мультимодальный анализ
     function compressDataUrlForVision(dataUrl, maxSide = 800, quality = 0.75) {
       return new Promise((resolve) => {
         if (!dataUrl || !dataUrl.startsWith('data:image')) {
@@ -754,7 +807,6 @@
       });
     }
 
-    // Извлечение последнего стоп-кадра из видео для кнопки "⏭️ Продолжить"
     function extractLastFrameFromVideo(videoUrl) {
       return new Promise((resolve, reject) => {
         const video = document.createElement('video');
@@ -774,7 +826,7 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', 0.88));
-          } catch (e) {
+          } catch {
             reject(new Error('Браузер заблокировал чтение кадра из видео (CORS)'));
           }
         };
@@ -782,10 +834,9 @@
       });
     }
 
-    function tokensToRubLabel(tokens) {
-      if (!tokens || tokens <= 0) return 'Бесплатно · 0 ₽';
-      const usd = tokens / TOKENS_PER_USD;
-      const rub = usd * USD_TO_RUB;
+    function tokensToShortRub(tokens) {
+      if (!tokens || tokens <= 0) return '0 ₽';
+      const rub = (tokens / TOKENS_PER_USD) * USD_TO_RUB;
       return rub < 0.1 ? `~${rub.toFixed(2)} ₽` : `~${rub.toFixed(1)} ₽`;
     }
 
@@ -797,20 +848,87 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Разбор текста ошибки из ответа сервера
     async function extractServerErrorText(res) {
       try {
         const raw = await res.text();
         if (!raw) return res.statusText || 'Пустой ответ сервера';
         try {
           const json = JSON.parse(raw);
-          return json?.error?.message || json?.message || json?.detail || raw.slice(0, 180);
+          return json?.error?.message || json?.message || json?.detail || raw.slice(0, 160);
         } catch {
-          return raw.slice(0, 180);
+          return raw.slice(0, 160);
         }
       } catch {
         return res.statusText || 'Ошибка чтения ответа';
       }
+    }
+
+    /**
+     * ============================================================================
+     * УНИВЕРСАЛЬНЫЙ КЛИЕНТ ANYMODEL С АВТОПОДБОРОМ РАБОЧЕГО БАЗОВОГО URL
+     * ============================================================================
+     */
+    function getOrderedBaseUrls() {
+      if (resolvedAnymodelBaseUrl && ANYMODEL_BASE_URLS.includes(resolvedAnymodelBaseUrl)) {
+        return [resolvedAnymodelBaseUrl, ...ANYMODEL_BASE_URLS.filter(u => u !== resolvedAnymodelBaseUrl)];
+      }
+      return [...ANYMODEL_BASE_URLS];
+    }
+
+    // Универсальный запрос к AnyModel: на GET строго только Authorization без лишних заголовков
+    async function fetchAnymodelEndpoint(path, { method = 'GET', body = null, timeoutMs = 45000 } = {}) {
+      const apiKey = cleanKey(appSettings.anymodelKey);
+      if (!apiKey) {
+        throw new Error('Не введён AnyModel API Key в разделе «🔑 Ключи».');
+      }
+
+      const urls = getOrderedBaseUrls();
+      let lastNetworkError = null;
+      let lastHttpResponse = null;
+
+      for (const baseUrl of urls) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          const headers = { 'Authorization': `Bearer ${apiKey}` };
+          const fetchOpts = {
+            method,
+            headers,
+            signal: controller.signal
+          };
+
+          if (method !== 'GET' && body !== null) {
+            headers['Content-Type'] = 'application/json';
+            fetchOpts.body = typeof body === 'string' ? body : JSON.stringify(body);
+          }
+
+          const res = await fetch(`${baseUrl}${path}`, fetchOpts);
+          clearTimeout(timer);
+
+          // Если домен ответил (даже 401/400/404), запоминаем рабочий базовый домен, кроме случая 404 на первом домене
+          if (res.status !== 404 || baseUrl === urls[urls.length - 1]) {
+            resolvedAnymodelBaseUrl = baseUrl;
+            localStorage.setItem('sb_anymodel_base_url', baseUrl);
+          }
+
+          if (res.ok) {
+            return res;
+          }
+
+          lastHttpResponse = res;
+          // Если 401/403 — ключ неверный, второй домен проверять не нужно
+          if (res.status === 401 || res.status === 403) {
+            return res;
+          }
+        } catch (err) {
+          clearTimeout(timer);
+          lastNetworkError = err;
+        }
+      }
+
+      if (lastHttpResponse) return lastHttpResponse;
+      throw lastNetworkError || new Error('Нет ответа от серверов AnyModel');
     }
 
     /**
@@ -892,7 +1010,7 @@
         chat: [
           {
             role: 'assistant',
-            text: 'Привет! Я твой режиссёр-мультипликатор. Введи ключ AnyModel в «🔑 Ключи API» — чат и анализ картинок уже настроены на работу без VPN. Загрузи референсы в «📌 Инструкции» или добавь готовые кадры кнопкой «📂 Кадры пачкой».'
+            text: 'Привет! Нажми «⛶» в правом верхнем углу для полного экрана на планшете. Загрузи референсы в «📌 Инструкции» или добавь готовые кадры через «📂 Пачкой».'
           }
         ]
       };
@@ -944,7 +1062,7 @@
           const isCurrent = p.id === currentProject.id;
           return `
             <button type="button" data-proj-id="${p.id}"
-                    class="select-project-item w-full text-left px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition"
+                    class="select-project-item w-full text-left px-2 py-1.5 rounded-lg text-[11.5px] flex items-center justify-between transition"
                     style="background-color: ${isCurrent ? 'var(--accent-primary)' : 'var(--bg-card)'}; color: ${isCurrent ? 'var(--accent-primary-text)' : 'var(--text-main)'};">
               <span class="truncate font-medium">${escapeHtml(p.name)}</span>
               <span class="text-[10px] opacity-75 shrink-0 ml-2">${(p.scenes || []).length} сц.</span>
@@ -962,7 +1080,7 @@
 
     /**
      * ============================================================================
-     * ANYMODEL API: БАЛАНС С ТОЧНОЙ ДИАГНОСТИКОЙ И КАТАЛОГ МОДЕЛЕЙ
+     * ANYMODEL API: БАЛАНС И КАТАЛОГ МОДЕЛЕЙ (GET БЕЗ ЛИШНИХ ЗАГОЛОВКОВ)
      * ============================================================================
      */
     function parseBalanceTokensFromPayload(data) {
@@ -975,6 +1093,7 @@
         data.data?.tokens,
         data.data?.balance,
         data.data?.credits,
+        data.data?.limit_remaining,
         data.user?.tokens,
         data.user?.balance
       ];
@@ -988,68 +1107,50 @@
 
     async function fetchAnymodelBalanceAndCatalog(silent = false) {
       const headerBal = document.getElementById('headerBalanceText');
-      const miniBal = document.getElementById('canvasBalanceMini');
       const apiKey = cleanKey(appSettings.anymodelKey);
 
       if (!apiKey) {
         headerBal.textContent = 'Нет ключа';
-        miniBal.textContent = 'Нет ключа';
         renderModelSelectors();
         return;
       }
 
-      const headers = { 'Authorization': `Bearer ${apiKey}` };
-
-      // Проверяем основной эндпоинт /v1/user/balance и резервные пути при 404
-      const balanceEndpoints = [
-        'https://api.anymodel.org/v1/user/balance',
-        'https://api.anymodel.org/api/v1/user/balance',
-        'https://api.anymodel.org/v1/credits',
-        'https://api.anymodel.org/v1/balance'
-      ];
-
+      // 1. Опрос баланса по очереди эндпоинтов
+      const balancePaths = ['/user/balance', '/balance', '/auth/key', '/credits'];
       let balanceResolved = false;
-      let diagnosticError = '';
+      let authFailed = false;
+      let networkFailed = false;
 
-      for (const url of balanceEndpoints) {
+      for (const path of balancePaths) {
         try {
-          const res = await fetch(url, { method: 'GET', headers });
+          const res = await fetchAnymodelEndpoint(path, { method: 'GET', timeoutMs: 15000 });
+          if (res.status === 401 || res.status === 403) {
+            authFailed = true;
+            break;
+          }
           if (res.ok) {
             const data = await res.json();
             const tokens = parseBalanceTokensFromPayload(data);
             if (tokens !== null) {
-              const usd = (tokens / TOKENS_PER_USD).toFixed(2);
-              const rub = ((tokens / TOKENS_PER_USD) * USD_TO_RUB).toFixed(1);
-              headerBal.textContent = `${tokens.toLocaleString('ru-RU')} ток. ($${usd} / ~${rub} ₽)`;
-              miniBal.textContent = `${tokens.toLocaleString('ru-RU')} ток. · ~${rub} ₽`;
+              const rub = ((tokens / TOKENS_PER_USD) * USD_TO_RUB).toFixed(0);
+              headerBal.textContent = `${tokens.toLocaleString('ru-RU')} ток. · ~${rub} ₽`;
               balanceResolved = true;
               break;
-            } else {
-              diagnosticError = `Неизвестный формат ответа баланса: ${JSON.stringify(data).slice(0, 120)}`;
             }
-          } else {
-            const errText = await extractServerErrorText(res);
-            diagnosticError = `Ошибка AnyModel (HTTP ${res.status}): ${errText}`;
-            // Если 401/403 — ключ неверный, дальше перебирать пути бессмысленно
-            if (res.status === 401 || res.status === 403) break;
           }
-        } catch (err) {
-          diagnosticError = `Ошибка сети/CORS при запросе баланса: ${err.message || 'нет ответа от api.anymodel.org'}`;
+        } catch {
+          networkFailed = true;
         }
       }
 
-      if (!balanceResolved) {
-        headerBal.textContent = 'Ошибка';
-        miniBal.textContent = 'Ошибка';
-        if (!silent && diagnosticError) {
-          showToast(diagnosticError, true, 7000);
-        }
-      }
-
-      // Подгрузка каталога моделей с https://api.anymodel.org/v1/models
+      // 2. Подгрузка каталога моделей (/models)
+      let modelsOk = false;
       try {
-        const res = await fetch('https://api.anymodel.org/v1/models', { method: 'GET', headers });
-        if (res.ok) {
+        const res = await fetchAnymodelEndpoint('/models', { method: 'GET', timeoutMs: 20000 });
+        if (res.status === 401 || res.status === 403) {
+          authFailed = true;
+        } else if (res.ok) {
+          modelsOk = true;
           const data = await res.json();
           const list = Array.isArray(data?.data) ? data.data : (Array.isArray(data) ? data : []);
           if (list.length > 0) {
@@ -1081,17 +1182,31 @@
 
             appSettings.photoModels = fetchedPhotos;
             appSettings.videoModels = fetchedVideos;
-            if (!silent && balanceResolved) {
-              showToast('Баланс и каталог моделей AnyModel обновлены!');
-            }
           }
-        } else if (!silent && balanceResolved) {
-          const errText = await extractServerErrorText(res);
-          showToast(`Каталог моделей (HTTP ${res.status}): ${errText}`, true, 6000);
         }
-      } catch (err) {
-        if (!silent && balanceResolved) {
-          showToast(`Ошибка сети при загрузке каталога: ${err.message}`, true, 6000);
+      } catch {
+        networkFailed = true;
+      }
+
+      // 3. Итоговый статус в шапке без блокировки работы
+      if (authFailed) {
+        headerBal.textContent = 'Неверный ключ';
+        if (!silent) showToast('Неверный ключ AnyModel (401). Проверь ключ в «🔑 Ключи».', true);
+      } else if (!balanceResolved && modelsOk) {
+        headerBal.textContent = 'Активен';
+        if (!silent) showToast('Каталог моделей AnyModel подключён и активен!');
+      } else if (balanceResolved && modelsOk) {
+        if (!silent) showToast('Баланс и каталог AnyModel обновлены!');
+      } else if (!balanceResolved && !modelsOk) {
+        headerBal.textContent = 'Нет связи';
+        if (!silent) {
+          showToast(
+            networkFailed
+              ? 'Нет связи с сервером AnyModel. Проверь интернет или отключи VPN, если он блокирует домен.'
+              : 'Не удалось получить ответ от AnyModel. Проверь API-ключ в настройках.',
+            true,
+            6500
+          );
         }
       }
 
@@ -1103,8 +1218,8 @@
       const videoSel = document.getElementById('videoModelSelect');
 
       photoSel.innerHTML = appSettings.photoModels.map(m => {
-        const price = tokensToRubLabel(m.priceTokens);
-        return `<option value="${escapeHtml(m.id)}">🖼️ ${escapeHtml(m.name)} · ${price}</option>`;
+        const price = tokensToShortRub(m.priceTokens);
+        return `<option value="${escapeHtml(m.id)}">🖼️ ${escapeHtml(m.name)} (${price})</option>`;
       }).join('');
 
       if (appSettings.photoModels.some(m => m.id === appSettings.selectedPhotoModel)) {
@@ -1112,8 +1227,8 @@
       }
 
       videoSel.innerHTML = appSettings.videoModels.map(m => {
-        const price = tokensToRubLabel(m.priceTokens);
-        return `<option value="${escapeHtml(m.id)}">🎬 ${escapeHtml(m.name)} · 5с · ${price}</option>`;
+        const price = tokensToShortRub(m.priceTokens);
+        return `<option value="${escapeHtml(m.id)}">🎬 ${escapeHtml(m.name)} (${price})</option>`;
       }).join('');
 
       if (appSettings.videoModels.some(m => m.id === appSettings.selectedVideoModel)) {
@@ -1123,61 +1238,37 @@
 
     /**
      * ============================================================================
-     * ИИ-РЕЖИССЁР: ANYMODEL (БЕЗ VPN) ИЛИ GOOGLE AI STUDIO (С ТАЙМАУТОМ 90С)
+     * ИИ-РЕЖИССЁР: ANYMODEL (БЕЗ VPN) ИЛИ GOOGLE AI STUDIO
      * ============================================================================
      */
     async function callAnymodelChatCompletion(messages, timeoutMs = 90000) {
-      const apiKey = cleanKey(appSettings.anymodelKey);
-      if (!apiKey) {
-        throw new Error('Не введён AnyModel API Key в разделе «🔑 Ключи API».');
+      const res = await fetchAnymodelEndpoint('/chat/completions', {
+        method: 'POST',
+        body: {
+          model: cleanKey(appSettings.anymodelTextModel) || 'google/gemini-2.5-flash',
+          messages,
+          temperature: 0.5
+        },
+        timeoutMs
+      });
+
+      if (!res.ok) {
+        const errText = await extractServerErrorText(res);
+        throw new Error(`Ошибка AnyModel (HTTP ${res.status}): ${errText}`);
       }
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-      try {
-        const res = await fetch('https://api.anymodel.org/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: cleanKey(appSettings.anymodelTextModel) || 'google/gemini-2.5-flash',
-            messages,
-            temperature: 0.5
-          }),
-          signal: controller.signal
-        });
-
-        if (!res.ok) {
-          const errText = await extractServerErrorText(res);
-          throw new Error(`Ошибка AnyModel (HTTP ${res.status}): ${errText}`);
-        }
-
-        const data = await res.json();
-        const text = data?.choices?.[0]?.message?.content;
-        if (!text) {
-          throw new Error(`Пустой ответ от AnyModel: ${JSON.stringify(data).slice(0, 140)}`);
-        }
-        return text;
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          throw new Error('Превышено время ожидания ответа от AnyModel (90 сек).');
-        }
-        if (err.message && err.message.toLowerCase().includes('failed to fetch')) {
-          throw new Error(`Ошибка сети/CORS при обращении к api.anymodel.org: ${err.message}`);
-        }
-        throw err;
-      } finally {
-        clearTimeout(timer);
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content;
+      if (!text) {
+        throw new Error(`Пустой ответ от модели: ${JSON.stringify(data).slice(0, 120)}`);
       }
+      return text;
     }
 
     async function callGoogleDirectGenerate(promptText, imageDataUrls = [], timeoutMs = 90000) {
       const geminiKey = cleanKey(appSettings.geminiKey);
       if (!geminiKey) {
-        throw new Error('Не введён Google Gemini API Key. Введи его или переключи режим на «Через AnyModel (без VPN)» в «🔑 Ключи API».');
+        throw new Error('Не введён Google Gemini API Key. Введи его или выбери «Через AnyModel (без VPN)» в «🔑 Ключи».');
       }
 
       const controller = new AbortController();
@@ -1227,10 +1318,7 @@
         return text;
       } catch (err) {
         if (err.name === 'AbortError') {
-          throw new Error('Таймаут Google AI Studio (90 сек). Без VPN США Google блокирует соединение — выбери в «🔑 Ключи API» режим «Через AnyModel (без VPN)».');
-        }
-        if (err.message && err.message.toLowerCase().includes('failed to fetch')) {
-          throw new Error(`Ошибка сети при обращении к Google (нужен VPN США): ${err.message}`);
+          throw new Error('Таймаут Google AI Studio (90 сек). Выбери в «🔑 Ключи» режим «Через AnyModel (без VPN)».');
         }
         throw err;
       } finally {
@@ -1283,13 +1371,12 @@
     async function generateSceneImage(sceneId) {
       const scene = currentProject.scenes.find(s => s.id === sceneId);
       if (!scene) return;
-      const apiKey = cleanKey(appSettings.anymodelKey);
-      if (!apiKey) {
-        showToast('Введи ключ AnyModel в «🔑 Ключи API»', true);
+      if (!cleanKey(appSettings.anymodelKey)) {
+        showToast('Введи ключ AnyModel в «🔑 Ключи»', true);
         return;
       }
       if (!scene.imagePrompt.trim()) {
-        showToast('Сначала заполни «Промпт кадра (EN)» или попроси режиссёра в чате', true);
+        showToast('Сначала заполни «Промпт кадра (EN)» в спойлере карточки или через чат', true);
         return;
       }
 
@@ -1320,13 +1407,10 @@
           payload.image_urls = refImages.slice(0, 3);
         }
 
-        const res = await fetch('https://api.anymodel.org/v1/images/generations', {
+        const res = await fetchAnymodelEndpoint('/images/generations', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          body: JSON.stringify(payload)
+          body: payload,
+          timeoutMs: 90000
         });
 
         if (!res.ok) {
@@ -1341,7 +1425,7 @@
         } else if (item.url) {
           scene.image = item.url;
         } else {
-          throw new Error(`Сервер не вернул изображение: ${JSON.stringify(resultData).slice(0, 140)}`);
+          throw new Error('Сервер не вернул изображение');
         }
 
         scene.status = '';
@@ -1352,16 +1436,15 @@
       } catch (err) {
         scene.status = '';
         renderScenes();
-        showToast(`Ошибка генерации фото: ${err.message}`, true, 7000);
+        showToast(`Ошибка фото: ${err.message}`, true, 6500);
       }
     }
 
     async function animateSceneVideo(sceneId) {
       const scene = currentProject.scenes.find(s => s.id === sceneId);
       if (!scene) return;
-      const apiKey = cleanKey(appSettings.anymodelKey);
-      if (!apiKey) {
-        showToast('Введи ключ AnyModel в «🔑 Ключи API»', true);
+      if (!cleanKey(appSettings.anymodelKey)) {
+        showToast('Введи ключ AnyModel в «🔑 Ключи»', true);
         return;
       }
       if (!scene.image) {
@@ -1374,10 +1457,6 @@
       renderScenes();
 
       try {
-        const headers = {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        };
         const payload = {
           model: appSettings.selectedVideoModel,
           prompt,
@@ -1386,10 +1465,10 @@
           aspect_ratio: '16:9'
         };
 
-        const res = await fetch('https://api.anymodel.org/v1/videos/generations', {
+        const res = await fetchAnymodelEndpoint('/videos/generations', {
           method: 'POST',
-          headers,
-          body: JSON.stringify(payload)
+          body: payload,
+          timeoutMs: 60000
         });
 
         if (!res.ok) {
@@ -1410,22 +1489,25 @@
 
         const taskId = taskData.id || taskData.task_id || taskData.data?.id;
         if (!taskId) {
-          throw new Error(`Не получен ID задачи видео: ${JSON.stringify(taskData).slice(0, 140)}`);
+          throw new Error('Не получен ID задачи видео');
         }
 
         for (let attempt = 1; attempt <= 45; attempt++) {
-          scene.status = `Рендер видео (${attempt * 4}с)...`;
+          scene.status = `Видео (${attempt * 4}с)...`;
           renderScenes();
           await new Promise(r => setTimeout(r, 4000));
 
-          const pollRes = await fetch(`https://api.anymodel.org/v1/videos/${encodeURIComponent(taskId)}`, { headers });
+          const pollRes = await fetchAnymodelEndpoint(`/videos/${encodeURIComponent(taskId)}`, {
+            method: 'GET',
+            timeoutMs: 20000
+          });
           if (!pollRes.ok) continue;
           const pollData = await pollRes.json();
           const st = (pollData.status || pollData.state || '').toLowerCase();
 
           if (st === 'completed' || st === 'succeeded' || st === 'done') {
             const vidUrl = pollData.video_url || pollData.url || pollData.output?.url || pollData.data?.[0]?.url;
-            if (!vidUrl) throw new Error('Задача завершена, но ссылка на видео отсутствует');
+            if (!vidUrl) throw new Error('Задача завершена, но ссылка на видео пустая');
             scene.video = vidUrl;
             scene.status = '';
             await saveProjectToDB(currentProject);
@@ -1435,14 +1517,14 @@
             return;
           }
           if (st === 'failed' || st === 'error') {
-            throw new Error(pollData.error?.message || 'Ошибка рендера видео на сервере');
+            throw new Error(pollData.error?.message || 'Ошибка рендера видео');
           }
         }
         throw new Error('Время ожидания рендера видео истекло (3 мин)');
       } catch (err) {
         scene.status = '';
         renderScenes();
-        showToast(`Ошибка видео: ${err.message}`, true, 7000);
+        showToast(`Ошибка видео: ${err.message}`, true, 6500);
       }
     }
 
@@ -1456,13 +1538,13 @@
         try {
           nextFrame = await extractLastFrameFromVideo(sourceScene.video);
         } catch (err) {
-          showToast(`${err.message} — использую стартовый кадр сцены`, true, 4500);
+          showToast(`${err.message} — использую стартовый кадр`, true, 4000);
         }
       }
 
       const newScene = {
         id: 'scene_' + Date.now(),
-        title: `Сцена ${currentProject.scenes.length + 1} (продолжение)`,
+        title: `Сцена ${currentProject.scenes.length + 1} (продолж.)`,
         image: nextFrame || '',
         video: '',
         imagePrompt: sourceScene.imagePrompt || '',
@@ -1482,7 +1564,7 @@
      * ============================================================================
      */
     function buildDirectorSystemContext() {
-      const styleText = currentProject.styleDescription?.trim() || 'Не задан (используй мягкую сказочную иллюстрацию)';
+      const styleText = currentProject.styleDescription?.trim() || 'Не задан (мягкая сказочная иллюстрация)';
       const storyText = currentProject.story?.trim() || 'Сюжет пока не вписан';
 
       const activeHeroes = currentProject.heroes.filter(h => currentProject.activeEntityIds.includes(h.id));
@@ -1500,7 +1582,7 @@
         `Сцена ${idx + 1} (название: "${s.title}", есть_фото: ${Boolean(s.image)}): imagePrompt="${s.imagePrompt}", videoPrompt="${s.videoPrompt}"`
       ).join('\n');
 
-      return `Ты — опытный режиссёр-мультипликатор. Отвечай пользователю по-русски дружелюбно и кратко, а для карточек сцен формируй точные промпты на АНГЛИЙСКОМ языке.
+      return `Ты — режиссёр-мультипликатор. Отвечай пользователю по-русски дружелюбно и кратко, а для карточек сцен формируй точные промпты на АНГЛИЙСКОМ языке.
 
 ЗАФИКСИРОВАННЫЕ ПРАВИЛА ПРОЕКТА:
 1. СТИЛЬ МУЛЬТФИЛЬМА: ${styleText}
@@ -1622,14 +1704,14 @@ ${scenesSummary || 'Карточек пока нет'}
       btn.innerHTML = '<span>⏳ Считываю стиль...</span>';
 
       try {
-        const prompt = `Проанализируй эти референсы стилистики для мультфильма. Опиши ТОЛЬКО художественную технику, манеру рисовки, текстуру бумаги/материалов, цветовую палитру и освещение. НЕ описывай конкретных персонажей и сюжет. Верни краткое, ёмкое описание стиля на русском и английском (через слэш) в 2-3 предложениях, готовое для вставки в инструкции проекта.`;
+        const prompt = `Проанализируй эти референсы стилистики для мультфильма. Опиши ТОЛЬКО художественную технику, манеру рисовки, текстуру бумаги/материалов, цветовую палитру и освещение. НЕ описывай конкретных персонажей и сюжет. Верни краткое, ёмкое описание стиля на русском и английском (через слэш) в 2-3 предложениях.`;
         const result = await runDirectorAI(prompt, currentProject.moodboard.slice(0, 2));
         currentProject.styleDescription = result.trim();
         document.getElementById('styleDescriptionTextarea').value = currentProject.styleDescription;
         await saveProjectToDB(currentProject);
-        showToast('Описание стиля заполнено! Можно поправить его вручную ниже.');
+        showToast('Описание стиля заполнено!');
       } catch (err) {
-        showToast(`Ошибка анализа стиля: ${err.message}`, true, 7000);
+        showToast(`Ошибка анализа стиля: ${err.message}`, true, 6500);
       } finally {
         btn.disabled = false;
         btn.innerHTML = oldLabel;
@@ -1693,7 +1775,7 @@ ${story}`;
         document.getElementById('instructionsModal').classList.add('hidden');
         showToast(`Создано и заполнено сцен: ${parsed.scenes.length}`);
       } catch (err) {
-        showToast(`Ошибка разбивки сюжета: ${err.message}`, true, 7000);
+        showToast(`Ошибка разбивки сюжета: ${err.message}`, true, 6500);
       } finally {
         btn.disabled = false;
         btn.innerHTML = oldLabel;
@@ -1704,7 +1786,7 @@ ${story}`;
       const list = type === 'hero' ? currentProject.heroes : currentProject.locations;
       const item = list.find(x => x.id === entityId);
       if (!item || !item.image) {
-        showToast('Сначала загрузи картинку-референс для описания', true);
+        showToast('Сначала загрузи картинку-референс', true);
         return;
       }
 
@@ -1723,13 +1805,13 @@ ${story}`;
         else renderLocations();
         showToast('Описание готово!');
       } catch (err) {
-        showToast(`Ошибка описания: ${err.message}`, true, 7000);
+        showToast(`Ошибка описания: ${err.message}`, true, 6500);
       }
     }
 
     /**
      * ============================================================================
-     * РЕНДЕРИНГ ИНТЕРФЕЙСА
+     * РЕНДЕРИНГ ИНТЕРФЕЙСА (КОМПАКТНЫЙ МИНИМАЛИЗМ)
      * ============================================================================
      */
     function renderChat() {
@@ -1738,11 +1820,11 @@ ${story}`;
         const isUser = msg.role === 'user';
         return `
           <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'}">
-            <div class="max-w-[92%] px-3 py-2 rounded-2xl border whitespace-pre-wrap break-words"
+            <div class="max-w-[94%] px-[10px] py-[7px] rounded-xl border whitespace-pre-wrap break-words text-[12px] leading-[1.4]"
                  style="background-color: ${isUser ? 'var(--accent-primary)' : 'var(--bg-card)'};
                         border-color: ${isUser ? 'var(--accent-primary)' : 'var(--border-soft)'};
                         color: ${isUser ? 'var(--accent-primary-text)' : 'var(--text-main)'};">
-              ${msg.image ? `<img src="${msg.image}" class="w-24 h-24 object-cover rounded-xl mb-1.5" />` : ''}
+              ${msg.image ? `<img src="${msg.image}" class="w-20 h-20 object-cover rounded-lg mb-1" />` : ''}
               <div>${escapeHtml(msg.text)}</div>
             </div>
           </div>
@@ -1759,7 +1841,7 @@ ${story}`;
       ];
 
       if (!items.length) {
-        container.innerHTML = `<span class="text-[10px] opacity-60 px-1 whitespace-nowrap">Добавь героев в «📌 Инструкции»</span>`;
+        container.innerHTML = `<span class="text-[10px] opacity-55 px-1 whitespace-nowrap">добавь героев в «📌 Инструкции»</span>`;
         return;
       }
 
@@ -1767,11 +1849,11 @@ ${story}`;
         const active = currentProject.activeEntityIds.includes(it.id);
         return `
           <button type="button" data-entity-id="${it.id}"
-                  class="in-frame-chip px-2 py-0.5 rounded-lg text-[10px] font-medium border whitespace-nowrap transition"
+                  class="in-frame-chip h-[20px] px-1.5 rounded-md text-[10.5px] font-medium border whitespace-nowrap transition flex items-center"
                   style="background-color: ${active ? 'var(--accent-primary)' : 'var(--bg-card)'};
                          border-color: ${active ? 'var(--accent-primary)' : 'var(--border-soft)'};
                          color: ${active ? 'var(--accent-primary-text)' : 'var(--text-muted)'};
-                         opacity: ${active ? '1' : '0.65'};">
+                         opacity: ${active ? '1' : '0.6'};">
             ${escapeHtml(it.label)}
           </button>
         `;
@@ -1789,121 +1871,136 @@ ${story}`;
       });
     }
 
+    function openLightbox(sc) {
+      const modal = document.getElementById('lightboxModal');
+      const content = document.getElementById('lightboxContent');
+      if (sc.video) {
+        content.innerHTML = `<video src="${sc.video}" controls autoplay loop playsinline class="max-h-[85dvh] max-w-full rounded-xl"></video>`;
+      } else if (sc.image) {
+        content.innerHTML = `<img src="${sc.image}" alt="" class="max-h-[85dvh] max-w-full rounded-xl object-contain" />`;
+      } else {
+        return;
+      }
+      modal.classList.remove('hidden');
+    }
+
     function renderScenes() {
       const grid = document.getElementById('scenesGrid');
       const scenes = currentProject.scenes || [];
 
       if (!scenes.length) {
         grid.innerHTML = `
-          <div class="p-6 rounded-3xl border text-center max-w-xs mx-auto mt-8 space-y-2"
+          <div class="p-4 rounded-2xl border text-center max-w-[240px] mx-auto mt-6 space-y-1.5"
                style="background-color: var(--bg-panel); border-color: var(--border-soft);">
-            <div class="text-2xl">🎬</div>
-            <div class="text-xs font-semibold">Холст пока пуст</div>
-            <p class="text-[11px]" style="color: var(--text-muted);">Нажми «+ Сцена» или «📂 Кадры пачкой» внизу экрана.</p>
+            <div class="text-lg">🎬</div>
+            <div class="text-[11.5px] font-semibold">Холст пока пуст</div>
+            <p class="text-[10.5px]" style="color: var(--text-muted);">Нажми «+ Сцена» или «📂 Пачкой» внизу.</p>
           </div>
         `;
         return;
       }
 
       grid.innerHTML = scenes.map((sc, idx) => `
-        <div class="w-[265px] sm:w-[295px] rounded-3xl border shadow-lg overflow-hidden flex flex-col shrink-0"
+        <div class="w-[240px] rounded-[10px] border overflow-hidden flex flex-col shrink-0 transition-shadow"
              style="background-color: var(--bg-card); border-color: var(--border-soft);"
              data-scene-id="${sc.id}">
-          <!-- Шапка карточки -->
-          <div class="flex items-center justify-between gap-1.5 px-3 py-2 border-b" style="border-color: var(--border-soft);">
-            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0"
-                  style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
-              Сцена ${idx + 1}
-            </span>
+          <!-- Компактная шапка карточки высотой 26px -->
+          <div class="h-[26px] flex items-center justify-between gap-1 px-2 border-b" style="border-color: var(--border-soft);">
+            <span class="text-[10.5px] font-bold shrink-0 opacity-75">#${idx + 1}</span>
             <input type="text" value="${escapeHtml(sc.title)}"
                    data-scene-title="${sc.id}"
-                   class="flex-1 bg-transparent text-xs font-semibold outline-none min-w-0 truncate"
+                   class="flex-1 bg-transparent text-[11.5px] font-medium outline-none min-w-0 truncate"
                    style="color: var(--text-main);" />
             <button type="button" data-delete-scene="${sc.id}"
-                    class="w-6 h-6 rounded-lg flex items-center justify-center text-sm opacity-60 hover:opacity-100 shrink-0">×</button>
+                    class="w-5 h-5 rounded flex items-center justify-center text-xs opacity-55 hover:opacity-100 shrink-0">×</button>
           </div>
 
-          <!-- Превью кадра / видео -->
-          <div class="relative aspect-video w-full flex items-center justify-center overflow-hidden"
-               style="background-color: var(--bg-input);">
-            ${sc.video
-              ? `<video src="${sc.video}" controls loop playsinline class="w-full h-full object-cover"></video>`
-              : sc.image
-                ? `<img src="${sc.image}" alt="" class="w-full h-full object-cover" />`
-                : `<div class="p-4 text-center space-y-1">
-                     <div class="text-xs font-medium opacity-75">Пустой кадр</div>
-                     <div class="text-[10px] leading-snug" style="color: var(--text-muted);">Напиши команду слева в чате или загрузи своё фото</div>
+          <!-- Превью 16:9 со скруглением 6px -->
+          <div class="p-1.5 pb-1">
+            <div class="relative aspect-video w-full rounded-[6px] flex items-center justify-center overflow-hidden group"
+                 style="background-color: var(--bg-input);">
+              ${sc.video
+                ? `<video src="${sc.video}" controls loop playsinline class="w-full h-full object-cover"></video>`
+                : sc.image
+                  ? `<img src="${sc.image}" alt="" class="w-full h-full object-cover" />`
+                  : `<div class="px-2 text-center">
+                       <div class="text-[10.5px] opacity-60">Пустой кадр</div>
+                     </div>`
+              }
+
+              ${(sc.image || sc.video)
+                ? `<div class="absolute top-1 right-1 flex items-center gap-1 z-10">
+                     <button type="button" data-continue-scene="${sc.id}" title="Продолжить со стоп-кадра"
+                             class="w-5 h-5 rounded bg-black/55 hover:bg-black/80 text-white text-[10px] flex items-center justify-center backdrop-blur-xs">
+                       ⏭️
+                     </button>
+                     <button type="button" data-zoom-scene="${sc.id}" title="Открыть крупно"
+                             class="w-5 h-5 rounded bg-black/55 hover:bg-black/80 text-white text-[10px] flex items-center justify-center backdrop-blur-xs">
+                       🔍
+                     </button>
+                     <a href="${sc.video || sc.image}" download="scene_${idx + 1}.${sc.video ? 'mp4' : 'jpg'}" target="_blank"
+                        title="Скачать"
+                        class="w-5 h-5 rounded bg-black/55 hover:bg-black/80 text-white text-[10px] flex items-center justify-center backdrop-blur-xs">
+                       ⬇️
+                     </a>
                    </div>`
-            }
-            ${sc.status
-              ? `<div class="absolute inset-0 bg-black/70 backdrop-blur-xs flex flex-col items-center justify-center gap-2 p-3 text-center text-white">
-                   <div class="w-5 h-5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
-                   <div class="text-[11px] font-medium">${escapeHtml(sc.status)}</div>
-                 </div>`
-              : ''
-            }
+                : ''
+              }
+
+              ${sc.status
+                ? `<div class="absolute inset-0 bg-black/70 backdrop-blur-xs flex flex-col items-center justify-center gap-1.5 p-2 text-center text-white z-20">
+                     <div class="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+                     <div class="text-[10.5px] font-medium">${escapeHtml(sc.status)}</div>
+                   </div>`
+                : ''
+              }
+            </div>
           </div>
 
-          <!-- Панель кнопок карточки -->
-          <div class="p-2.5 space-y-2">
-            <div class="grid grid-cols-3 gap-1.5">
-              <label class="py-1.5 px-2 rounded-xl border text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer hover:opacity-85 text-center"
+          <!-- ОДНА компактная строка мини-кнопок высотой 24px -->
+          <div class="px-1.5 pb-1.5">
+            <div class="grid grid-cols-3 gap-1">
+              <label class="h-[24px] px-1 rounded-[6px] border text-[10.5px] font-medium flex items-center justify-center gap-0.5 cursor-pointer hover:opacity-85"
                      style="background-color: var(--bg-input); border-color: var(--border-soft);">
                 <span>📁</span><span>Фото</span>
                 <input type="file" accept="image/*" data-upload-scene="${sc.id}" class="hidden" />
               </label>
               <button type="button" data-gen-img="${sc.id}"
-                      class="py-1.5 px-2 rounded-xl border text-[11px] font-medium flex items-center justify-center gap-1 hover:opacity-85"
+                      class="h-[24px] px-1 rounded-[6px] border text-[10.5px] font-medium flex items-center justify-center gap-0.5 hover:opacity-85"
                       style="background-color: var(--bg-input); border-color: var(--border-soft);">
-                <span>🎨</span><span>Кадр</span>
+                <span>✨</span><span>Кадр</span>
               </button>
               <button type="button" data-gen-vid="${sc.id}"
-                      class="py-1.5 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 hover:opacity-90"
+                      class="h-[24px] px-1 rounded-[6px] text-[10.5px] font-semibold flex items-center justify-center gap-0.5 hover:opacity-90"
                       style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
-                <span>🎬</span><span>Оживить</span>
+                <span>🎬</span><span>Видео</span>
               </button>
             </div>
-
-            ${(sc.image || sc.video)
-              ? `<div class="flex items-center gap-1.5">
-                   <button type="button" data-continue-scene="${sc.id}"
-                           class="flex-1 py-1 px-2 rounded-xl border text-[10px] font-medium flex items-center justify-center gap-1 hover:opacity-85"
-                           style="background-color: var(--bg-input); border-color: var(--border-soft);">
-                     <span>⏭️</span><span>Продолжить сцену</span>
-                   </button>
-                   <a href="${sc.video || sc.image}" download="scene_${idx + 1}.${sc.video ? 'mp4' : 'jpg'}" target="_blank"
-                      class="py-1 px-2.5 rounded-xl border text-[10px] font-medium flex items-center justify-center hover:opacity-85"
-                      style="background-color: var(--bg-input); border-color: var(--border-soft);" title="Скачать файл">
-                     ⬇️
-                   </a>
-                 </div>`
-              : ''
-            }
-
-            <!-- Спойлер промптов -->
-            <details class="rounded-xl border px-2.5 py-1.5 text-[11px]"
-                     style="background-color: var(--bg-input); border-color: var(--border-soft);">
-              <summary class="cursor-pointer font-medium select-none" style="color: var(--text-muted);">
-                Промпты ${(sc.imagePrompt || sc.videoPrompt) ? '• заполн.' : ''}
-              </summary>
-              <div class="pt-2 space-y-2">
-                <div>
-                  <div class="text-[10px] font-semibold mb-0.5" style="color: var(--text-muted);">Промпт кадра (EN):</div>
-                  <textarea rows="2" data-img-prompt="${sc.id}"
-                            placeholder="Описание статичного кадра на английском..."
-                            class="w-full p-1.5 rounded-lg border text-[11px] outline-none resize-none"
-                            style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">${escapeHtml(sc.imagePrompt)}</textarea>
-                </div>
-                <div>
-                  <div class="text-[10px] font-semibold mb-0.5" style="color: var(--text-muted);">Промпт движения видео (EN):</div>
-                  <textarea rows="2" data-vid-prompt="${sc.id}"
-                            placeholder="Описание движения героев и камеры на английском..."
-                            class="w-full p-1.5 rounded-lg border text-[11px] outline-none resize-none"
-                            style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">${escapeHtml(sc.videoPrompt)}</textarea>
-                </div>
-              </div>
-            </details>
           </div>
+
+          <!-- Секция Промпты свёрнута по умолчанию в тонкую строку 22px -->
+          <details class="border-t text-[10.5px]" style="border-color: var(--border-soft); background-color: var(--bg-input);">
+            <summary class="h-[22px] px-2 flex items-center justify-between cursor-pointer select-none list-none"
+                     style="color: var(--text-muted);">
+              <span>▸ Промпты ${(sc.imagePrompt || sc.videoPrompt) ? '•' : ''}</span>
+            </summary>
+            <div class="p-2 pt-1 space-y-1.5">
+              <div>
+                <div class="text-[9.5px] font-semibold mb-0.5" style="color: var(--text-muted);">Кадр (EN):</div>
+                <textarea rows="2" data-img-prompt="${sc.id}"
+                          placeholder="English frame prompt..."
+                          class="w-full p-1.5 rounded-md border text-[10.5px] outline-none resize-none"
+                          style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">${escapeHtml(sc.imagePrompt)}</textarea>
+              </div>
+              <div>
+                <div class="text-[9.5px] font-semibold mb-0.5" style="color: var(--text-muted);">Движение (EN):</div>
+                <textarea rows="2" data-vid-prompt="${sc.id}"
+                          placeholder="English motion prompt..."
+                          class="w-full p-1.5 rounded-md border text-[10.5px] outline-none resize-none"
+                          style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-main);">${escapeHtml(sc.videoPrompt)}</textarea>
+              </div>
+            </div>
+          </details>
         </div>
       `).join('');
 
@@ -1948,6 +2045,13 @@ ${story}`;
         btn.onclick = () => continueSceneFromLastFrame(btn.dataset.continueScene);
       });
 
+      grid.querySelectorAll('[data-zoom-scene]').forEach(btn => {
+        btn.onclick = () => {
+          const s = currentProject.scenes.find(x => x.id === btn.dataset.zoomScene);
+          if (s) openLightbox(s);
+        };
+      });
+
       grid.querySelectorAll('[data-img-prompt]').forEach(ta => {
         ta.oninput = () => {
           const s = currentProject.scenes.find(x => x.id === ta.dataset.imgPrompt);
@@ -1967,18 +2071,18 @@ ${story}`;
       const grid = document.getElementById('moodboardGrid');
       const list = currentProject.moodboard || [];
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full p-4 rounded-2xl border border-dashed text-center text-[11px]"
+        grid.innerHTML = `<div class="col-span-full p-3 rounded-xl border border-dashed text-center text-[10.5px]"
                                style="border-color: var(--border-soft); color: var(--text-muted);">
-                            Нажми «+ Фото» выше, чтобы загрузить 1–3 примера рисовки (или сразу впиши стиль вручную ниже)
+                            Нажми «+ Фото» выше или впиши описание стиля вручную ниже
                           </div>`;
         return;
       }
 
       grid.innerHTML = list.map((src, idx) => `
-        <div class="relative aspect-video rounded-2xl overflow-hidden border" style="border-color: var(--border-soft);">
+        <div class="relative aspect-video rounded-xl overflow-hidden border" style="border-color: var(--border-soft);">
           <img src="${src}" alt="" class="w-full h-full object-cover" />
           <button type="button" data-del-mood="${idx}"
-                  class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs flex items-center justify-center">×</button>
+                  class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-xs flex items-center justify-center">×</button>
         </div>
       `).join('');
 
@@ -1995,37 +2099,37 @@ ${story}`;
       const container = document.getElementById('heroesListContainer');
       const heroes = currentProject.heroes || [];
       if (!heroes.length) {
-        container.innerHTML = `<div class="p-4 rounded-2xl border border-dashed text-center text-[11px]"
-                                    style="border-color: var(--border-soft); color: var(--text-muted);">Пока нет героев. Нажми «+ Добавить героя».</div>`;
+        container.innerHTML = `<div class="p-3 rounded-xl border border-dashed text-center text-[10.5px]"
+                                    style="border-color: var(--border-soft); color: var(--text-muted);">Пока нет героев. Нажми «+ Герой».</div>`;
         return;
       }
 
       container.innerHTML = heroes.map(h => `
-        <div class="p-3 rounded-2xl border space-y-2.5" style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <div class="flex items-center gap-2.5">
-            <label class="w-14 h-14 rounded-2xl border flex items-center justify-center overflow-hidden cursor-pointer shrink-0 relative"
+        <div class="p-2.5 rounded-xl border space-y-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+          <div class="flex items-center gap-2">
+            <label class="w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
                    style="background-color: var(--bg-input); border-color: var(--border-soft);">
-              ${h.image ? `<img src="${h.image}" class="w-full h-full object-cover" />` : `<span class="text-lg">📷</span>`}
+              ${h.image ? `<img src="${h.image}" class="w-full h-full object-cover" />` : `<span class="text-base">📷</span>`}
               <input type="file" accept="image/*" data-hero-img="${h.id}" class="hidden" />
             </label>
-            <div class="flex-1 space-y-1.5 min-w-0">
+            <div class="flex-1 space-y-1 min-w-0">
               <input type="text" value="${escapeHtml(h.name)}" data-hero-name="${h.id}" placeholder="Имя героя"
-                     class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-semibold outline-none"
+                     class="w-full px-2 py-1 rounded-lg border text-xs font-semibold outline-none"
                      style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1">
                 <button type="button" data-hero-ai="${h.id}"
-                        class="px-2.5 py-1 rounded-lg text-[10px] font-semibold"
+                        class="px-2 py-0.5 rounded-md text-[10px] font-semibold"
                         style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
                   ✨ Описать
                 </button>
                 <button type="button" data-hero-del="${h.id}"
-                        class="px-2 py-1 rounded-lg border text-[10px] text-red-500"
+                        class="px-1.5 py-0.5 rounded-md border text-[10px] text-red-400"
                         style="border-color: var(--border-soft);">Удалить</button>
               </div>
             </div>
           </div>
           <textarea rows="2" data-hero-desc="${h.id}" placeholder="Описание внешности, одежды, цвета шерсти/волос..."
-                    class="w-full p-2.5 rounded-xl border text-xs outline-none resize-none"
+                    class="w-full p-2 rounded-lg border text-[11.5px] outline-none resize-none"
                     style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);">${escapeHtml(h.description)}</textarea>
         </div>
       `).join('');
@@ -2076,42 +2180,42 @@ ${story}`;
       const container = document.getElementById('locationsListContainer');
       const locs = currentProject.locations || [];
       if (!locs.length) {
-        container.innerHTML = `<div class="p-4 rounded-2xl border border-dashed text-center text-[11px]"
-                                    style="border-color: var(--border-soft); color: var(--text-muted);">Пока нет локаций. Нажми «+ Добавить локацию».</div>`;
+        container.innerHTML = `<div class="p-3 rounded-xl border border-dashed text-center text-[10.5px]"
+                                    style="border-color: var(--border-soft); color: var(--text-muted);">Пока нет локаций. Нажми «+ Локация».</div>`;
         return;
       }
 
       container.innerHTML = locs.map(l => `
-        <div class="p-3 rounded-2xl border space-y-2.5" style="background-color: var(--bg-card); border-color: var(--border-soft);">
-          <div class="flex items-center gap-2.5">
-            <label class="w-14 h-14 rounded-2xl border flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
+        <div class="p-2.5 rounded-xl border space-y-2" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+          <div class="flex items-center gap-2">
+            <label class="w-12 h-12 rounded-xl border flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
                    style="background-color: var(--bg-input); border-color: var(--border-soft);">
-              ${l.image ? `<img src="${l.image}" class="w-full h-full object-cover" />` : `<span class="text-lg">🏞️</span>`}
+              ${l.image ? `<img src="${l.image}" class="w-full h-full object-cover" />` : `<span class="text-base">🏞️</span>`}
               <input type="file" accept="image/*" data-loc-img="${l.id}" class="hidden" />
             </label>
-            <div class="flex-1 space-y-1.5 min-w-0">
+            <div class="flex-1 space-y-1 min-w-0">
               <input type="text" value="${escapeHtml(l.name)}" data-loc-name="${l.id}" placeholder="Название локации"
-                     class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-semibold outline-none"
+                     class="w-full px-2 py-1 rounded-lg border text-xs font-semibold outline-none"
                      style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);" />
               <div class="flex flex-wrap items-center gap-1">
                 <button type="button" data-loc-mode="${l.id}"
-                        class="px-2 py-1 rounded-lg border text-[10px] font-medium"
+                        class="px-1.5 py-0.5 rounded-md border text-[10px] font-medium"
                         style="background-color: var(--bg-input); border-color: var(--border-soft);">
                   ${l.mode === 'structure' ? '🏠 Точная постройка' : '🌲 Атмосфера'}
                 </button>
                 <button type="button" data-loc-ai="${l.id}"
-                        class="px-2 py-1 rounded-lg text-[10px] font-semibold"
+                        class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold"
                         style="background-color: var(--accent-primary); color: var(--accent-primary-text);">
                   ✨ Описать
                 </button>
                 <button type="button" data-loc-del="${l.id}"
-                        class="px-2 py-1 rounded-lg border text-[10px] text-red-500"
+                        class="px-1.5 py-0.5 rounded-md border text-[10px] text-red-400"
                         style="border-color: var(--border-soft);">×</button>
               </div>
             </div>
           </div>
           <textarea rows="2" data-loc-desc="${l.id}" placeholder="Описание окружения, света или архитектуры..."
-                    class="w-full p-2.5 rounded-xl border text-xs outline-none resize-none"
+                    class="w-full p-2 rounded-lg border text-[11.5px] outline-none resize-none"
                     style="background-color: var(--bg-input); border-color: var(--border-soft); color: var(--text-main);">${escapeHtml(l.description)}</textarea>
         </div>
       `).join('');
@@ -2199,10 +2303,32 @@ ${story}`;
 
     /**
      * ============================================================================
-     * ПРИВЯЗКА СОБЫТИЙ ИНТЕРФЕЙСА
+     * ПОЛНОЭКРАННЫЙ РЕЖИМ И ПРИВЯЗКА СОБЫТИЙ
      * ============================================================================
      */
+    function toggleTabletFullscreen() {
+      const docEl = document.documentElement;
+      const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!isFull) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (req) {
+          req.call(docEl).catch(() => {
+            showToast('Нажми в меню браузера «Добавить на главный экран» для полного экрана без панели вкладок');
+          });
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document).catch(() => {});
+      }
+    }
+
     function bindEvents() {
+      document.getElementById('fullscreenToggleBtn').onclick = toggleTabletFullscreen;
+      document.getElementById('closeLightboxBtn').onclick = () => document.getElementById('lightboxModal').classList.add('hidden');
+      document.getElementById('lightboxModal').onclick = (e) => {
+        if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').classList.add('hidden');
+      };
+
       document.getElementById('themeToggleBtn').onclick = () => {
         appSettings.theme = appSettings.theme === 'dark' ? 'light' : 'dark';
         applyTheme(appSettings.theme);
@@ -2249,7 +2375,7 @@ ${story}`;
           videoPrompt: '',
           status: ''
         }];
-        copy.chat = [{ role: 'assistant', text: 'Новая серия создана! Герои, локации и стиль перенесены из прошлого проекта.' }];
+        copy.chat = [{ role: 'assistant', text: 'Новая серия создана! Герои, локации и стиль перенесены.' }];
         await saveProjectToDB(copy);
         await loadAndRenderProject(copy.id);
         showToast('Создана копия без сцен');
@@ -2303,7 +2429,7 @@ ${story}`;
         projDropdown.classList.add('hidden');
         const ok = await openCustomDialog({
           title: 'Удалить проект?',
-          desc: `Проект «${currentProject.name}» будет удалён из памяти браузера.`,
+          desc: `Проект «${currentProject.name}» будет удалён.`,
           okText: 'Удалить'
         });
         if (!ok) return;
@@ -2398,7 +2524,6 @@ ${story}`;
         renderInFrameChips();
       };
 
-      // Модалка настроек API
       const settingsModal = document.getElementById('settingsModal');
       document.getElementById('openSettingsBtn').onclick = () => {
         document.querySelectorAll('input[name="directorProvider"]').forEach(r => {
@@ -2410,7 +2535,7 @@ ${story}`;
         document.getElementById('googleModelCustomInput').value = appSettings.googleModel;
 
         const amPresetSel = document.getElementById('anymodelTextPresetSelect');
-        if (['google/gemini-2.5-flash', 'google/gemini-3-flash', 'deepseek/deepseek-chat'].includes(appSettings.anymodelTextModel)) {
+        if (['google/gemini-2.5-flash', 'google/gemini-3-flash-preview', 'deepseek/deepseek-chat'].includes(appSettings.anymodelTextModel)) {
           amPresetSel.value = appSettings.anymodelTextModel;
         } else {
           amPresetSel.value = 'custom';
@@ -2495,7 +2620,7 @@ ${story}`;
       const chatInput = document.getElementById('chatInput');
       chatInput.oninput = () => {
         chatInput.style.height = 'auto';
-        chatInput.style.height = Math.min(96, chatInput.scrollHeight) + 'px';
+        chatInput.style.height = Math.min(76, chatInput.scrollHeight) + 'px';
       };
       chatInput.onkeydown = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -2535,6 +2660,24 @@ ${story}`;
         });
         scheduleSaveProject();
         renderScenes();
+      };
+
+      document.getElementById('downloadAllBtn').onclick = () => {
+        const ready = (currentProject.scenes || []).filter(s => s.video || s.image);
+        if (!ready.length) {
+          showToast('На холсте пока нет готовых кадров или видео для скачивания', true);
+          return;
+        }
+        ready.forEach((sc, idx) => {
+          setTimeout(() => {
+            const a = document.createElement('a');
+            a.href = sc.video || sc.image;
+            a.download = `scene_${idx + 1}.${sc.video ? 'mp4' : 'jpg'}`;
+            a.target = '_blank';
+            a.click();
+          }, idx * 250);
+        });
+        showToast(`Запущено скачивание файлов: ${ready.length}`);
       };
 
       document.getElementById('batchFramesInput').onchange = async (e) => {

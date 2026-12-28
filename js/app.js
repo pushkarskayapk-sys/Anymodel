@@ -181,21 +181,38 @@ async function animateSceneCardVideo(sceneId, targetProj = currentProject) {
   updateSceneCardStatusUI(targetProj.id, scene.id, scene.status);
   try {
     const start = await compressDataUrl(scene.image, 1024, 0.85);
-    const prompt = (scene.videoPrompt || scene.imagePrompt || 'Gentle natural animation, 24fps').trim();
+    const isSeedance = /seedance/i.test(appSettings.selectedVideoModel || '');
+    const hasAudio = Boolean(scene.audio);
+    let prompt = (scene.videoPrompt || scene.imagePrompt || 'Gentle natural animation, 24fps').trim();
+    if (isSeedance && hasAudio) {
+      if (!/@image1/i.test(prompt)) prompt = `@image1 ${prompt}`;
+      if (!/@audio1/i.test(prompt)) prompt = `${prompt} (speaking/singing in sync with @audio1)`;
+    }
     const sendV = (extra) => fetchAnymodelEndpoint('/videos/generations', {
       method: 'POST',
       body: { model: appSettings.selectedVideoModel, prompt, duration: 5, aspect_ratio: '16:9', ...extra },
       timeoutMs: 60000
     });
     const errs = [];
-    let res = await sendV({ image_url: start });
-    if (!res.ok && (res.status === 400 || res.status === 422)) {
-      errs.push(`image_url (${res.status})`);
-      res = await sendV({ first_frame_image: start });
-    }
-    if (!res.ok && (res.status === 400 || res.status === 422)) {
-      errs.push(`first_frame_image (${res.status})`);
-      res = await sendV({ image: start });
+    let res;
+    if (isSeedance) {
+      const refPayload = { reference_images: [start] };
+      if (hasAudio) refPayload.reference_audios = [scene.audio];
+      res = await sendV(refPayload);
+      if (!res.ok && (res.status === 400 || res.status === 422)) {
+        errs.push(`reference_images/audios (${res.status})`);
+        res = await sendV({ image_url: start });
+      }
+    } else {
+      res = await sendV({ image_url: start });
+      if (!res.ok && (res.status === 400 || res.status === 422)) {
+        errs.push(`image_url (${res.status})`);
+        res = await sendV({ first_frame_image: start });
+      }
+      if (!res.ok && (res.status === 400 || res.status === 422)) {
+        errs.push(`first_frame_image (${res.status})`);
+        res = await sendV({ image: start });
+      }
     }
     if (!res.ok) throw new Error([...errs, `HTTP ${res.status}: ${await extractServerErrorText(res)}`].join(' | '));
     const data = await res.json();

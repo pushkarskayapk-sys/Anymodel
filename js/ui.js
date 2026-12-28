@@ -460,7 +460,17 @@ function buildSceneCardsHtml(scenes) {
         <summary class="h-[21px] px-2 flex items-center gap-1 cursor-pointer"><span class="chevron-icon">▶</span><span>Промпты</span></summary>
         <div class="p-2 pt-1 space-y-1.5">
           <textarea rows="2" data-img-prompt="${escapeHtml(sc.id)}" placeholder="Кадр (EN)" class="w-full p-1.5 rounded border text-[10px] outline-none" style="background-color:var(--bg-card);border-color:var(--border-soft);">${escapeHtml(sc.imagePrompt)}</textarea>
-          <textarea rows="2" data-vid-prompt="${escapeHtml(sc.id)}" placeholder="Движение (EN)" class="w-full p-1.5 rounded border text-[10px] outline-none" style="background-color:var(--bg-card);border-color:var(--border-soft);">${escapeHtml(sc.videoPrompt)}</textarea>
+          <textarea rows="2" data-vid-prompt="${escapeHtml(sc.id)}" placeholder="Движение (EN). Для Seedance укажи @image1 и @audio1" class="w-full p-1.5 rounded border text-[10px] outline-none" style="background-color:var(--bg-card);border-color:var(--border-soft);">${escapeHtml(sc.videoPrompt)}</textarea>
+          <div class="pt-1 border-t space-y-1" style="border-color:var(--border-soft);">
+            <div class="flex items-center gap-1">
+              <label class="flex-1 h-[22px] px-1.5 rounded border text-[9.5px] flex items-center justify-center gap-1 cursor-pointer truncate" style="background-color:var(--bg-card);border-color:var(--border-soft);" title="Загрузить MP3/WAV/M4A для липсинка в Seedance">
+                <span>${sc.audio ? '🎵 ' + escapeHtml(sc.audioName || 'Аудио готово') : '🎤 Аудио для Seedance (@audio1)'}</span>
+                <input type="file" accept="audio/*,.mp3,.wav,.m4a" data-upload-scene-audio="${escapeHtml(sc.id)}" class="hidden" />
+              </label>
+              ${sc.audio ? `<button type="button" data-clear-scene-audio="${escapeHtml(sc.id)}" title="Убрать аудио" class="w-[22px] h-[22px] rounded border text-[10px] opacity-75 hover:opacity-100" style="background-color:var(--bg-card);border-color:var(--border-soft);">×</button>` : ''}
+            </div>
+            ${sc.audio ? `<audio src="${sc.audio}" controls class="w-full h-[26px]"></audio>` : ''}
+          </div>
         </div>
       </details>
     </div>`;
@@ -534,6 +544,40 @@ function bindSceneCardEvents(containerEl) {
   });
   containerEl.querySelectorAll('[data-vid-prompt]').forEach(ta => {
     ta.oninput = () => { const s = currentProject.sceneCards.find(x => x.id === ta.dataset.vidPrompt); if (s) { s.videoPrompt = ta.value; scheduleSaveProject(currentProject); } };
+  });
+  containerEl.querySelectorAll('[data-upload-scene-audio]').forEach(inp => {
+    inp.onchange = async (e) => {
+      const f = e.target.files?.[0];
+      const s = currentProject?.sceneCards.find(x => x.id === inp.dataset.uploadSceneAudio);
+      if (f && s) {
+        if (f.size > 15 * 1024 * 1024) {
+          showToast('Аудио слишком большое (лучше до 15 МБ)', true, 5000);
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          s.audio = String(reader.result || '');
+          s.audioName = f.name;
+          await saveProjectToDB(currentProject);
+          openSceneDetailsIds.add(s.id);
+          updateSingleSceneCardDOM(s.id);
+          showToast(`Аудио «${f.name}» прикреплено к сцене (@audio1)`);
+        };
+        reader.readAsDataURL(f);
+      }
+      e.target.value = '';
+    };
+  });
+  containerEl.querySelectorAll('[data-clear-scene-audio]').forEach(b => {
+    b.onclick = async () => {
+      const s = currentProject?.sceneCards.find(x => x.id === b.dataset.clearSceneAudio);
+      if (!s) return;
+      s.audio = '';
+      s.audioName = '';
+      await saveProjectToDB(currentProject);
+      updateSingleSceneCardDOM(s.id);
+    };
   });
 }
 

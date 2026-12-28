@@ -1,0 +1,95 @@
+:root {
+--bg-app: #f6f2ea;
+--bg-panel: #fffdf9;
+--bg-card: #ffffff;
+--bg-input: #f2ede3;
+--bg-chip: #ebe5d8;
+--text-main: #24211c;
+--text-muted: #6e675c;
+--border-soft: #dfd7c8;
+--accent-primary: #2d5a43;
+--accent-primary-hover: #3a7356;
+--accent-primary-text: #ffffff;
+--accent-terra: #b85d43;
+--accent-gold-bg: #f5ebd1;
+--accent-gold-border: #d9b86c;
+--accent-gold-text: #856014;
+--badge-moodboard: #856014;
+--badge-hero: #15803d;
+--badge-location: #1d4ed8;
+--canvas-dot: #d6cebe;
+}
+
+html.dark {
+--bg-app: #131512;
+--bg-panel: #191c18;
+--bg-card: #20241e;
+--bg-input: #151814;
+--bg-chip: #272c24;
+--text-main: #ece8df;
+--text-muted: #939b8d;
+--border-soft: #2e352b;
+--accent-primary: #2d5a43;
+--accent-primary-hover: #3a7356;
+--accent-primary-text: #f3f1ec;
+--accent-terra: #c96a50;
+--accent-gold-bg: #262115;
+--accent-gold-border: #634f22;
+--accent-gold-text: #e2b95b;
+--badge-moodboard: #e2b95b;
+--badge-hero: #4ade80;
+--badge-location: #60a5fa;
+--canvas-dot: #2a3027;
+}
+
+*, *::before, *::after {
+box-sizing: border-box;
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+-webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+margin: 0;
+padding: 0;
+height: 100dvh;
+width: 100vw;
+overflow: hidden;
+background-color: var(--bg-app);
+color: var(--text-main);
+}
+
+header, button, summary, #paneResizer {
+user-select: none;
+-webkit-user-select: none;
+}
+
+input, textarea, select, #chatMessages, .selectable-text {
+user-select: text;
+-webkit-user-select: text;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary::marker { content: ''; }
+details[open] .chevron-icon { transform: rotate(90deg); }
+
+.canvas-grid {
+background-color: var(--bg-app);
+background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+background-size: 16px 16px;
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 9999px; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.inline-code {
+padding: 1px 4px;
+border-radius: 4px;
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+font-size: 10px;
+background-color: var(--bg-chip);
+color: var(--text-main);
+}
